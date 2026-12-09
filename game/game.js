@@ -80,6 +80,7 @@
 
   // ---------- State ----------
   const board = new Board3D($("#stage"));
+  board.setGraphics(localStorage.getItem("wc.graphics") || "simple"); // chosen in Settings on the title screen
   let chess = new Chess();
   let bot = BOTS[0];
   let colorChoice = "w";

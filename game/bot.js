@@ -12,13 +12,13 @@ const BOTS = [
     // the queen out early, often moves without checking what you can do back (hangs
     // pieces), regularly misses your free pieces, and sometimes plays a random move.
     depth: 2,            // half-moves it looks ahead on a "careful" move
-    mistakes: 120,       // random "fuzz" in centipawns on careful moves
-    careless: 0.5,       // chance a move is careless: doesn't check your reply
-    carelessFuzz: 300,   // how sloppy careless moves are
-    missCapture: 0.45,   // chance it doesn't notice one of your pieces is hanging (no free take)
-    randomMove: 0.12,    // chance of a totally random legal move
-    hangPiece: 0.12,     // chance it carelessly leaves a piece where you can take it for free
-    seeMate: 0.5,        // chance it spots a mate in one
+    mistakes: 180,       // random "fuzz" in centipawns on careful moves
+    careless: 0.65,      // chance a move is careless: doesn't check your reply
+    carelessFuzz: 400,   // how sloppy careless moves are
+    missCapture: 0.6,    // chance it doesn't notice one of your pieces is hanging (no free take)
+    randomMove: 0.2,     // chance of a totally random legal move
+    hangPiece: 0.22,     // chance it carelessly leaves a piece where you can take it for free
+    seeMate: 0.35,       // chance it spots a mate in one
     bookMoves: 2,        // follows its openings for at most this many of its own moves
     book: [
       // as White

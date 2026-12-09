@@ -20,6 +20,7 @@ class Board3D {
     this._buildPieceTemplates();
     this._initHighlights();
     this._initInput();
+    this.setGraphics("simple");
 
     window.addEventListener("resize", () => this._resize());
     this._resize();
@@ -33,7 +34,7 @@ class Board3D {
     r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     r.outputEncoding = THREE.sRGBEncoding;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 0.9;
+    r.toneMappingExposure = 0.78;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.container.appendChild(r.domElement);
@@ -66,10 +67,11 @@ class Board3D {
 
   _initLights() {
     const s = this.scene;
-    s.add(new THREE.HemisphereLight(0x8088d8, 0x120c18, 0.22));
+    this.hemi = new THREE.HemisphereLight(0x7a7ea8, 0x120c18, 0.2);
+    s.add(this.hemi);
 
     // main light from high above, casting soft shadows
-    const key = new THREE.DirectionalLight(0xfff0dd, 1.6);
+    const key = new THREE.DirectionalLight(0xf4ebe0, 1.3);
     key.position.set(5, 13, 7);
     key.castShadow = true;
     key.shadow.mapSize.set(4096, 4096);
@@ -79,11 +81,13 @@ class Board3D {
     key.shadow.normalBias = 0.02;
     key.shadow.radius = 4;
     s.add(key);
+    this.keyLight = key;
 
     // cool rim light from behind for nice edges
-    const rim = new THREE.DirectionalLight(0x8a96ff, 0.55);
+    const rim = new THREE.DirectionalLight(0x8a90c0, 0.4);
     rim.position.set(-4, 7, -11);
     s.add(rim);
+    this.rimLight = rim;
   }
 
   _initEnvironment() {
@@ -107,7 +111,8 @@ class Board3D {
     glow(0x2c346e, 0, 4, -14.5, 10, 5);                // cool archway light
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(env, 0.04).texture;
+    this.envMap = pmrem.fromScene(env, 0.04).texture;
+    this.scene.environment = this.envMap;
     pmrem.dispose();
   }
 
@@ -244,20 +249,20 @@ class Board3D {
     this.mat = {
       // hand-carved stone with a soft satin finish (not glossy)
       white: new THREE.MeshStandardMaterial({
-        color: 0xcdc2ab, roughness: 0.6, metalness: 0,
-        map: this._marbleTexture("#ffffff", "#a8977a", 7, 0.2), envMapIntensity: 0.45,
+        color: 0xb8b0a0, roughness: 0.65, metalness: 0,
+        map: this._marbleTexture("#ffffff", "#a39a8a", 7, 0.2), envMapIntensity: 0.35,
         bumpMap: this._carveTexture(3), bumpScale: 0.018,
       }),
       black: new THREE.MeshStandardMaterial({
         color: 0x0f0d13, roughness: 0.5, metalness: 0,
-        map: this._marbleTexture("#ffffff", "#9a8cc8", 21, 0.3), envMapIntensity: 0.45,
+        map: this._marbleTexture("#ffffff", "#8a8498", 21, 0.3), envMapIntensity: 0.35,
         bumpMap: this._carveTexture(8), bumpScale: 0.018,
       }),
       light: new THREE.MeshPhysicalMaterial({
-        map: this._marbleTexture("#d9d1c0", "#9e9583", 3), color: 0xe6dfd2, roughness: 0.36, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.6,
+        map: this._marbleTexture("#d9d1c0", "#9e9583", 3), color: 0xc8c2b6, roughness: 0.36, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.6,
       }),
       dark: new THREE.MeshPhysicalMaterial({
-        map: this._marbleTexture("#3e3653", "#231d36", 11, 0.35), roughness: 0.3, clearcoat: 0.45, clearcoatRoughness: 0.25,
+        map: this._marbleTexture("#3a3546", "#221e2c", 11, 0.35), roughness: 0.3, clearcoat: 0.45, clearcoatRoughness: 0.25,
       }),
       frame: new THREE.MeshPhysicalMaterial({
         map: this._marbleTexture("#2b2436", "#3d3450", 17, 0.4), roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.35, envMapIntensity: 0.45,
@@ -270,12 +275,12 @@ class Board3D {
       }),
     };
     this.mat.floor.map.repeat.set(8, 8);
-    // varnished walnut table
+    // matte walnut table (no reflections)
     this.mat.wood = new THREE.MeshPhysicalMaterial({
-      map: this._woodTexture(5), roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, envMapIntensity: 0.5,
+      map: this._woodTexture(5), roughness: 0.9, envMapIntensity: 0, // matte: no reflections
     });
     this.mat.woodEdge = new THREE.MeshPhysicalMaterial({
-      map: this._woodTexture(9), color: 0xb08a70, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.4,
+      map: this._woodTexture(9), color: 0xb08a70, roughness: 0.9, envMapIntensity: 0,
     });
   }
 
@@ -295,6 +300,7 @@ class Board3D {
     const pillarGeo = new THREE.CylinderGeometry(0.55, 0.65, 20, 24);
     const capGeo = new THREE.BoxGeometry(1.6, 0.4, 1.6);
     const spots = [[-9, -8], [9, -8], [-11, 4], [11, 4]];
+    this.torches = [];
     spots.forEach(([x, z]) => {
       const p = new THREE.Mesh(pillarGeo, this.mat.stone);
       p.position.set(x, this.FLOOR_Y + 10, z);
@@ -306,9 +312,10 @@ class Board3D {
       s.add(base);
 
       // torch: warm light + glowing flame
-      const light = new THREE.PointLight(0xff9a48, 1.1, 22, 2);
+      const light = new THREE.PointLight(0xe8995a, 0.8, 22, 2);
       light.position.set(x * 0.92, 3.4, z * 0.92); // torch sits on the inner face of the pillar
       s.add(light);
+      this.torches.push(light);
       const flame = new THREE.Mesh(
         new THREE.SphereGeometry(0.16, 16, 12),
         new THREE.MeshBasicMaterial({ color: 0xffd08a })
@@ -326,11 +333,12 @@ class Board3D {
 
     // distant glowing archway
     const arch = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: this._glowTexture(), color: 0x6f7cff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending,
+      map: this._glowTexture(), color: 0x6f7cff, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     arch.scale.set(14, 10, 1);
     arch.position.set(0, 4, -22);
     s.add(arch);
+    this.arch = arch;
   }
 
   // A big wooden table the board rests on.
@@ -901,6 +909,64 @@ class Board3D {
   showHint(from, to) { this._hint = [from, to]; this._redrawMarks(); }
 
   // letters and numbers on the frame
+  // Two looks: "advanced" = glossy, reflective and vibrant; "simple" = matte, muted and dimmer.
+  static get GRAPHICS() {
+    const mat = (o) => o;
+    return {
+      advanced: {
+        exposure: 0.9, hemi: [0x8088d8, 0.22], key: [0xfff0dd, 1.6], rim: [0x8a96ff, 0.55], torch: [0xff9a48, 1.1], arch: 0.55, env: true,
+        mats: {
+          white: mat({ color: 0xcdc2ab, roughness: 0.6, envMapIntensity: 0.45, tex: ["#ffffff", "#a8977a", 7, 0.2] }),
+          black: mat({ roughness: 0.5, envMapIntensity: 0.45, tex: ["#ffffff", "#9a8cc8", 21, 0.3] }),
+          light: mat({ color: 0xe6dfd2, roughness: 0.36, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.6 }),
+          dark: mat({ roughness: 0.3, clearcoat: 0.45, clearcoatRoughness: 0.25, envMapIntensity: 1, tex: ["#3e3653", "#231d36", 11, 0.35] }),
+          frame: mat({ roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.35, envMapIntensity: 0.45 }),
+          wood: mat({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, envMapIntensity: 0.5 }),
+          woodEdge: mat({ roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.4 }),
+        },
+      },
+      simple: {
+        exposure: 0.78, hemi: [0x7a7ea8, 0.4], key: [0xf4ebe0, 1.3], rim: [0x8a90c0, 0.4], torch: [0xe8995a, 0.8], arch: 0.35, env: false,
+        mats: {
+          white: mat({ color: 0xb8b0a0, roughness: 0.85, tex: ["#ffffff", "#a39a8a", 7, 0.2] }),
+          black: mat({ roughness: 0.85, tex: ["#ffffff", "#8a8498", 21, 0.3] }),
+          light: mat({ color: 0xc8c2b6, roughness: 0.85, clearcoat: 0 }),
+          dark: mat({ roughness: 0.85, clearcoat: 0, tex: ["#3a3546", "#221e2c", 11, 0.35] }),
+          frame: mat({ roughness: 0.85, clearcoat: 0 }),
+          wood: mat({ roughness: 0.9, clearcoat: 0 }),
+          woodEdge: mat({ roughness: 0.9, clearcoat: 0 }),
+        },
+      },
+    };
+  }
+
+  setGraphics(mode) {
+    const g = Board3D.GRAPHICS[mode] || Board3D.GRAPHICS.simple;
+    this.graphics = mode;
+    this.renderer.toneMappingExposure = g.exposure;
+    this.hemi.color.setHex(g.hemi[0]); this.hemi.intensity = g.hemi[1];
+    this.keyLight.color.setHex(g.key[0]); this.keyLight.intensity = g.key[1];
+    this.rimLight.color.setHex(g.rim[0]); this.rimLight.intensity = g.rim[1];
+    this.torches.forEach((l) => { l.color.setHex(g.torch[0]); l.intensity = g.torch[1]; });
+    this.arch.material.opacity = g.arch;
+    this.scene.environment = g.env ? this.envMap : null;
+    this._texCache = this._texCache || {};
+    Object.entries(g.mats).forEach(([name, o]) => {
+      const m = this.mat[name];
+      if (!m) return;
+      const { tex, color, ...props } = o;
+      Object.entries(props).forEach(([k, v]) => { if (k in m) m[k] = v; });
+      if (!g.env) m.envMapIntensity = 0;
+      if (color !== undefined) m.color.setHex(color);
+      if (tex) {
+        const key = tex.join("|");
+        if (!this._texCache[key]) this._texCache[key] = this._marbleTexture(...tex);
+        m.map = this._texCache[key];
+      }
+      m.needsUpdate = true;
+    });
+  }
+
   setCoords(on) { if (this.coordLabels) this.coordLabels.visible = on; }
 
   _redrawMarks() {

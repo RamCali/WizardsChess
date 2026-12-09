@@ -103,8 +103,23 @@ flyout.addEventListener("click", (e) => {
   if (!opt) return;
   // Screens that exist so far:
   if (opt.dataset.label === "Play Bot") { window.location.href = "play-bot.html"; return; }
+  if (opt.dataset.label === "Graphics") { hideFlyout(); openGraphics(); return; }
   showToast(`${opt.dataset.label} — coming soon`);
 });
+
+// ---------- Settings → Graphics (saved, used by the 3D game) ----------
+const gfxDialog = document.getElementById("gfx-dialog");
+function markGraphics() {
+  const cur = localStorage.getItem("wc.graphics") || "simple";
+  gfxDialog.querySelectorAll("[data-gfx]").forEach((b) => b.classList.toggle("active", b.dataset.gfx === cur));
+}
+function openGraphics() { markGraphics(); gfxDialog.classList.remove("hidden"); }
+gfxDialog.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-gfx]");
+  if (b) { localStorage.setItem("wc.graphics", b.dataset.gfx); markGraphics(); return; }
+  if (e.target === gfxDialog || e.target.id === "gfx-done") gfxDialog.classList.add("hidden");
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") gfxDialog.classList.add("hidden"); });
 
 // ---------- Clicks on the main menu ----------
 document.querySelectorAll("[data-action]").forEach((btn) => {

@@ -196,3 +196,30 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; ba
 .flyout-text { display: flex; flex-direction: column; min-width: 0; }
 .flyout-text strong { font-size: 12px; font-weight: 700; color: #f2f2f2; }
 .flyout-text small { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+/* ---------- Settings dialog (no animation) ---------- */
+.hidden { display: none !important; }
+.dialog-wrap {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+.dialog {
+  width: 320px; padding: 18px; border-radius: 12px;
+  background: var(--menu); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+.dialog h2 { margin: 0 0 12px; font-size: 18px; }
+.gfx-options { display: grid; gap: 8px; }
+.gfx-options button {
+  display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 8px;
+  background: #1f1e1b; border: 2px solid transparent; color: var(--text); font: inherit; cursor: pointer;
+}
+.gfx-options button:hover { background: #2c2a27; }
+.gfx-options button.active { border-color: var(--green); }
+.gfx-options strong { font-size: 14px; }
+.gfx-options small { font-size: 12px; color: var(--muted); }
+.dialog-done {
+  width: 100%; margin-top: 14px; padding: 9px; border: none; border-radius: 8px; cursor: pointer;
+  background: var(--green); box-shadow: 0 3px 0 var(--green-dark); color: #fff; font: inherit; font-weight: 700;
+}
+.dialog-done:hover { background: var(--green-hover); }
