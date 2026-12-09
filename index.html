@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Main: background art + title -->
+  <main class="main">
+    <!-- art.js draws the pencil-sketch chess chamber in here -->
+    <div class="scene" id="scene" aria-hidden="true"></div>
+
+    <!-- Optional: drop your own picture at assets/background.jpg and it covers the drawn art -->
+    <div class="photo" aria-hidden="true"></div>
+
+    <div class="title-block">
+      <h1 class="title">Wizards Chess</h1>
+      <p class="subtitle">Command the stone army. Every move is your spell.</p>
+    </div>
+  </main>
+
+  <!-- Menu (shown on the left via CSS order) -->
+  <aside class="menu">
+    <a class="brand" href="#">
+      <span class="brand-icon">♞&#xFE0E;</span>
+      <span class="brand-text">Wizards <b>Chess</b></span>
+    </a>
+
+    <nav class="menu-list">
+      <button class="menu-item" data-action="Play"><span class="ico" style="color:#81b64c"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="3.2"/><path d="M9.3 10h5.4l1.6 7.5H7.7z"/><rect x="5.5" y="18.5" width="13" height="3" rx="1"/></svg></span>Play</button>
+      <button class="menu-item" data-action="Puzzles"><span class="ico" style="color:#f7a43a"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 7h4.2a2.4 2.4 0 1 1 4.6 0H17v4.2a2.4 2.4 0 1 1 0 4.6V20h-4.2a2.4 2.4 0 1 0-4.6 0H4v-4.2a2.4 2.4 0 1 0 0-4.6z"/></svg></span>Puzzles</button>
+      <button class="menu-item" data-action="Practice"><span class="ico" style="color:#e66a5c"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.2"/></svg></span>Practice</button>
+      <button class="menu-item" data-action="Learn"><span class="ico" style="color:#6aa0f2"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 8.5 12 14l9-4.5V16h2V8.5z"/><path d="M5.5 12.3V17c0 1.8 3 3.5 6.5 3.5s6.5-1.7 6.5-3.5v-4.7L12 15.6z"/></svg></span>Learn</button>
+      <button class="menu-item" data-action="Openings"><span class="ico" style="color:#d9a25f"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5c3-1.3 6.5-1.3 9 .8V20c-2.5-2-6-2-9-.8z"/><path d="M22 5c-3-1.3-6.5-1.3-9 .8V20c2.5-2 6-2 9-.8z"/></svg></span>Openings</button>
+
+      <div class="menu-divider"></div>
+
+      <button class="menu-item" data-action="Tournaments"><span class="ico" style="color:#f2c94c"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 4.5H3.5a3.5 3.5 0 0 0 3.8 5M17 4.5h3.5a3.5 3.5 0 0 1-3.8 5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10.8" y="12.5" width="2.4" height="4.5"/><rect x="7" y="17" width="10" height="4" rx="1"/></svg></span>Tournaments</button>
+      <button class="menu-item" data-action="Leaderboard"><span class="ico" style="color:#a98bfa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="11" width="5.5" height="10" rx="1"/><rect x="9.25" y="5" width="5.5" height="16" rx="1"/><rect x="16" y="14" width="5.5" height="7" rx="1"/><path d="m12 .8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg></span>Leaderboard</button>
+
+      <button class="menu-item" data-action="Friends"><span class="ico" style="color:#ef7fb3"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8.5" cy="7.5" r="3.6"/><path d="M1.5 20c0-4 3.1-7 7-7s7 3 7 7z"/><circle cx="16.8" cy="8.5" r="3" opacity=".75"/><path d="M16.5 13.2c3.5 0 6 2.6 6 6h-5.3c0-2.4-.4-4.3-2.2-5.7.5-.2 1-.3 1.5-.3z" opacity=".75"/></svg></span>Friends</button>
+      <button class="menu-item" data-action="Spellbook"><span class="ico" style="color:#c084fc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m3 21 12.5-12.5 2 2L5 23z"/><path d="m17 2 .9 2.6 2.6.9-2.6.9L17 9l-.9-2.6-2.6-.9 2.6-.9z"/><path d="m21 9.5.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5zM10 2.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg></span>Spellbook</button>
+    </nav>
+
+    <div class="menu-account">
+      <button class="pill pill-green" data-action="Sign Up">Sign Up</button>
+      <button class="pill pill-dark" data-action="Log In">Log In</button>
+    </div>
+
+    <div class="menu-bottom">
+      <button class="menu-item small" data-action="Profile"><span class="ico" style="color:#b5b3ae"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21.5c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z"/></svg></span>Profile</button>
+      <button class="menu-item small" data-action="Settings"><span class="ico" style="color:#b5b3ae"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.3 1.5h3.4l.6 2.8 2 .9 2.4-1.6 2.4 2.4-1.6 2.4.9 2 2.8.6v3.4l-2.8.6-.9 2 1.6 2.4-2.4 2.4-2.4-1.6-2 .9-.6 2.8h-3.4l-.6-2.8-2-.9-2.4 1.6-2.4-2.4 1.6-2.4-.9-2-2.8-.6v-3.4l2.8-.6.9-2-1.6-2.4 2.4-2.4 2.4 1.6 2-.9z"/><circle cx="12" cy="12" r="3.4" fill="#262421"/></svg></span>Settings</button>
+      <button class="menu-item small" data-action="Help"><span class="ico" style="color:#b5b3ae"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M9 9.2a3 3 0 1 1 4.3 2.7c-.8.4-1.3 1-1.3 1.9v.7" fill="none" stroke="#262421" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#262421"/></svg></span>Help</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="art.js"></script>
+  <script src="submenus.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

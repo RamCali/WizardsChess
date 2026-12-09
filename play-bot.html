@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess — Play Bots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="game/game.css" />
+</head>
+<body>
+  <!-- The 3D board fills the screen -->
+  <div id="stage"></div>
+
+  <a class="back-btn" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    Menu
+  </a>
+
+  <aside class="panel">
+    <!-- ============ Step 1: choose a bot ============ -->
+    <section id="setup" class="view setup">
+      <header class="panel-head">
+        <span class="head-ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="11" y="1.5" width="2" height="3.5"/><rect x="4" y="5.5" width="16" height="12" rx="3"/><rect x="7" y="18.5" width="10" height="3.5" rx="1"/><circle cx="9" cy="11" r="1.8" fill="#262421"/><circle cx="15" cy="11" r="1.8" fill="#262421"/></svg></span>
+        Play Bots
+      </header>
+
+      <div class="setup-scroll">
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="spot-avatar" id="hero-avatar"></div>
+            <div class="profile-id">
+              <div class="spot-name"><strong id="hero-name"></strong> <span class="rating" id="hero-rating"></span></div>
+            </div>
+          </div>
+          <div class="bubble spot-bubble" id="hero-bubble"></div>
+        </div>
+
+        <div id="bot-groups"></div>
+      </div>
+
+      <div class="setup-foot">
+        <button class="play-btn" id="choose-btn">Choose</button>
+      </div>
+    </section>
+
+    <!-- ============ Step 2: game options ============ -->
+    <section id="options" class="view setup hidden">
+      <header class="panel-head">
+        <button class="head-back" id="options-back" title="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        Play Bots
+      </header>
+
+      <div class="setup-scroll">
+        <div class="vs-card">
+          <div class="vs-avatar" id="opt-avatar"></div>
+          <div class="vs-text">
+            <div class="vs-label">Playing against</div>
+            <div><strong id="opt-name"></strong> <span class="rating" id="opt-rating"></span></div>
+          </div>
+        </div>
+
+        <div class="section-label">I play as</div>
+        <div class="color-pick" id="color-pick">
+          <button data-color="w" title="White"><span class="king white">♚&#xFE0E;</span>White</button>
+          <button data-color="r" class="active" title="Random"><span class="king random"><span>♚&#xFE0E;</span></span>Random</button>
+          <button data-color="b" title="Black"><span class="king black">♚&#xFE0E;</span>Black</button>
+        </div>
+
+        <div class="section-label">Timer</div>
+        <div class="seg" id="time-pick">
+          <button data-min="0" class="active">None</button>
+          <button data-min="1">1 min</button>
+          <button data-min="3">3 min</button>
+          <button data-min="5">5 min</button>
+          <button data-min="10">10 min</button>
+          <button data-min="30">30 min</button>
+        </div>
+
+        <div class="section-label">Bonus time per move</div>
+        <div class="seg" id="inc-pick">
+          <button data-inc="0" class="active">None</button>
+          <button data-inc="1">+1 sec</button>
+          <button data-inc="2">+2 sec</button>
+          <button data-inc="5">+5 sec</button>
+        </div>
+
+        <div class="section-label">Options</div>
+        <label class="toggle-row">
+          <span class="toggle-text">Takebacks<small>Undo your moves during the game</small></span>
+          <input type="checkbox" id="opt-takebacks" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Switch sides<small>Play the other color after each game</small></span>
+          <input type="checkbox" id="opt-switch" />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Move badges<small>Show Best, Blunder and other badges on your moves</small></span>
+          <input type="checkbox" id="opt-ratings" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Show legal moves<small>Dots on the squares your piece can go to</small></span>
+          <input type="checkbox" id="opt-legal" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Hints<small>A Hint button that shows a good move</small></span>
+          <input type="checkbox" id="opt-hints" />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Bot chat<small>Let the bot talk during the game</small></span>
+          <input type="checkbox" id="opt-chat" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Sound effects<small>Move, capture and check sounds</small></span>
+          <input type="checkbox" id="opt-sound" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">Board coordinates<small>Letters and numbers on the board edge</small></span>
+          <input type="checkbox" id="opt-coords" checked />
+          <span class="switch"></span>
+        </label>
+      </div>
+
+      <div class="setup-foot">
+        <button class="play-btn" id="play-btn">Play</button>
+      </div>
+    </section>
+
+    <!-- ============ In game ============ -->
+    <section id="ingame" class="view hidden">
+      <div class="player-row" id="row-bot">
+        <div class="mini-avatar" id="bot-avatar"></div>
+        <div class="player-info">
+          <div><strong id="bot-name"></strong> <span class="rating" id="bot-rating"></span></div>
+          <div class="captured" id="cap-bot"></div>
+        </div>
+        <div class="status" id="bot-status"></div>
+        <div class="clock hidden" id="clock-bot">0:00</div>
+      </div>
+      <div class="bubble in-game" id="bot-bubble"></div>
+
+      <div class="moves" id="moves"></div>
+
+      <div class="actions">
+        <button class="act" id="undo-btn" title="Take back your last move">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          Undo
+        </button>
+        <button class="act hidden" id="hint-btn" title="Show a good move">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+          Hint
+        </button>
+        <button class="act" id="flip-btn" title="Turn the camera around">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 2v5h-5M6 22v-5h5"/></svg>
+          Flip view
+        </button>
+        <button class="act danger" id="resign-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="2" width="2.5" height="20" rx="1"/><path d="M6.5 3h12l-3 4.5 3 4.5h-12z"/></svg>
+          <span>Resign</span>
+        </button>
+      </div>
+
+      <div class="player-row you" id="row-you">
+        <div class="mini-avatar you-avatar">♟&#xFE0E;</div>
+        <div class="player-info">
+          <div><strong>You</strong></div>
+          <div class="captured" id="cap-you"></div>
+        </div>
+        <div class="status" id="you-status"></div>
+        <div class="clock hidden" id="clock-you">0:00</div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="start-hint hidden" id="start-hint"></div>
+
+  <!-- Pawn promotion -->
+  <div class="overlay hidden" id="promo">
+    <div class="promo-box">
+      <div class="promo-title">Promote your pawn</div>
+      <div class="promo-choices" id="promo-choices"></div>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div class="overlay hidden" id="result">
+    <div class="result-box">
+      <div class="result-trophy" id="result-icon"></div>
+      <h2 id="result-title"></h2>
+      <p id="result-sub"></p>
+      <button class="play-btn" id="rematch-btn">Rematch</button>
+      <div class="result-row">
+        <button class="act" id="newbot-btn">New Game</button>
+        <a class="act" href="index.html">Main Menu</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="vendor/chess.js"></script>
+  <script src="game/board3d.js"></script>
+  <script src="game/bot.js"></script>
+  <script src="game/sounds.js"></script>
+  <script src="game/game.js"></script>
+</body>
+</html>

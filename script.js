@@ -1,0 +1,114 @@
+// Title screen menu. Nothing is playable yet: buttons just say "coming soon".
+// Later, swap showToast(...) for whatever screen each option should open.
+// The hover options for each menu item live in submenus.js.
+
+// ---------- Toast ----------
+const toast = document.getElementById("toast");
+let toastTimer;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+}
+
+// ---------- Flyout panel (appears instantly, no animation) ----------
+const flyout = document.createElement("div");
+flyout.className = "flyout";
+flyout.setAttribute("role", "menu");
+document.body.appendChild(flyout);
+
+let hideTimer;
+let activeItem = null;
+
+function openFlyout(item) {
+  const name = item.dataset.action;
+  const menu = SUBMENUS[name];
+  if (!menu) return;
+  clearTimeout(hideTimer);
+
+  if (activeItem !== item) {
+    activeItem?.classList.remove("open");
+    activeItem = item;
+    item.classList.add("open");
+
+    const icon = item.querySelector(".ico");
+    const svg = (key) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[key] || ""}</svg>`;
+    const [featured, ...rest] = menu.items;
+
+    flyout.style.setProperty("--accent", icon?.style.color || "#81b64c");
+    flyout.innerHTML = `
+      <div class="flyout-head">
+        <span class="flyout-badge">${icon ? icon.innerHTML : ""}</span>
+        <span class="flyout-title">
+          <strong>${name}</strong>
+          <small>${menu.tagline}</small>
+        </span>
+      </div>
+
+      <button class="flyout-featured" role="menuitem" data-label="${featured[0]}">
+        <span class="feat-icon">${svg(featured[2])}</span>
+        <span class="flyout-text"><strong>${featured[0]}</strong><small>${featured[1]}</small></span>
+        <span class="feat-arrow">›</span>
+      </button>
+
+      <div class="flyout-list">
+        ${rest
+          .map(
+            ([label, desc, ic]) => `
+          <button class="flyout-item" role="menuitem" data-label="${label}">
+            <span class="item-icon">${svg(ic)}</span>
+            <span class="flyout-text"><strong>${label}</strong><small>${desc}</small></span>
+            <span class="item-arrow">›</span>
+          </button>`
+          )
+          .join("")}
+      </div>`;
+  }
+
+  // Line it up with the hovered item, but keep it on screen.
+  const r = item.getBoundingClientRect();
+  flyout.style.left = item.closest(".menu").getBoundingClientRect().right + "px";
+  flyout.classList.add("show");
+  const h = flyout.offsetHeight;
+  flyout.style.top = Math.max(8, Math.min(r.top - 8, window.innerHeight - h - 8)) + "px";
+}
+
+function hideFlyout() {
+  flyout.classList.remove("show");
+  activeItem?.classList.remove("open");
+  activeItem = null;
+}
+
+function scheduleHide() {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(hideFlyout, 150); // short grace period to move the mouse onto the panel
+}
+
+document.querySelectorAll(".menu-item[data-action]").forEach((item) => {
+  item.addEventListener("mouseenter", () => openFlyout(item));
+  item.addEventListener("mouseleave", scheduleHide);
+  item.addEventListener("focus", () => openFlyout(item));
+  item.addEventListener("blur", scheduleHide);
+});
+flyout.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+flyout.addEventListener("mouseleave", scheduleHide);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideFlyout();
+});
+
+flyout.addEventListener("click", (e) => {
+  const opt = e.target.closest(".flyout-item, .flyout-featured");
+  if (!opt) return;
+  // Screens that exist so far:
+  if (opt.dataset.label === "Play Bot") { window.location.href = "play-bot.html"; return; }
+  showToast(`${opt.dataset.label} — coming soon`);
+});
+
+// ---------- Clicks on the main menu ----------
+document.querySelectorAll("[data-action]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    showToast(`${btn.dataset.action} — coming soon`);
+  });
+});
