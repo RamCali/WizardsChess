@@ -541,9 +541,242 @@ const Portraits = (() => {
     },
   };
 
+
+  // ---------- stone character busts (the bot characters) ----------
+  // Each character is a carved statue: [highlight, mid, shadow] stone colors, a glow color, a background.
+  const STATUES = {
+    soldier:    { stone: ["#d9d2c4", "#a39a88", "#5e574c"], bg: ["#8a6a4a", "#4e3a28"], glow: "#ffd27a" },
+    shieldbro:  { stone: ["#d2cdc2", "#9a9486", "#58534a"], bg: ["#4f7a78", "#2a4544"], glow: "#ffd27a" },
+    gargoyle:   { stone: ["#a9a3a8", "#6e6870", "#38343c"], bg: ["#4a3560", "#1e1428"], glow: "#ff8a2a" },
+    charger:    { stone: ["#dcd6ca", "#a29a8a", "#5a5348"], bg: ["#8a3434", "#401818"], glow: "#ff5a2a" },
+    bastion:    { stone: ["#b4b0a8", "#7c776e", "#423e38"], bg: ["#4c5466", "#22262f"], glow: "#ffcc44" },
+    templar:    { stone: ["#ece6d8", "#b8ae98", "#6e6656"], bg: ["#c9a85a", "#6e5422"], glow: "#ffd76a" },
+    inquisitor: { stone: ["#6a6670", "#3e3a44", "#1a181e"], bg: ["#2a1e3a", "#0c0812"], glow: "#b48aff" },
+    valkyrie:   { stone: ["#e4ddd0", "#aaa292", "#625a4e"], bg: ["#a8402a", "#4a1810"], glow: "#ffd27a" },
+    sovereign:  { stone: ["#5a5662", "#2c2a32", "#0e0d12"], bg: ["#2e4a8a", "#121e40"], glow: "#ffd27a", veins: true },
+    automaton:  { stone: ["#9aa2a8", "#5e666c", "#2c3236"], bg: ["#1c3a44", "#0a161c"], glow: "#4ad8ff" },
+    tactician:  { stone: ["#e8f4ff", "#a8c4e0", "#5878a0"], bg: ["#1a2440", "#080c18"], glow: "#bfe6ff", ghost: true },
+  };
+
+  function statue(bot) {
+    const u = `${bot.id}${n++}`;
+    const kind = bot.look.statue;
+    const C = STATUES[kind];
+    const [hi, mid, lo] = C.stone;
+    const ink = shade(lo, -0.5);
+    const S = `url(#s${u})`, SV = `url(#sv${u})`;
+    const soft = `filter="url(#soft${u})"`, blur = `filter="url(#gl${u})"`;
+    const G = C.glow;
+
+    // a carved stone face; o: eyes ("carved" | "glow" | "slit"), brow, mouth, beard
+    const face = (cx, cy, rx, ry, o = {}) => {
+      const ex = rx * 0.42, ey = cy - ry * 0.08;
+      const eye = (x) => o.eyes === "glow"
+        ? `<ellipse cx="${x}" cy="${ey}" rx="${rx * 0.2}" ry="${ry * 0.09}" fill="${G}" ${blur} opacity=".9"/><ellipse cx="${x}" cy="${ey}" rx="${rx * 0.13}" ry="${ry * 0.06}" fill="#fff8e0"/>`
+        : `<ellipse cx="${x}" cy="${ey}" rx="${rx * 0.2}" ry="${ry * 0.1}" fill="${ink}" opacity=".85"/><ellipse cx="${x - rx * 0.05}" cy="${ey - ry * 0.03}" rx="${rx * 0.05}" ry="${ry * 0.03}" fill="${hi}" opacity=".5"/>`;
+      const bw = rx * 0.32, by = ey - ry * 0.2;
+      const brow = {
+        angry: (s) => `M${cx + s * (ex + bw)} ${by - 2.4} L${cx + s * (ex - bw) * 0.55} ${by + 1.2}`,
+        worried: (s) => `M${cx + s * (ex + bw)} ${by + 0.8} L${cx + s * (ex - bw) * 0.6} ${by - 2}`,
+        stern: (s) => `M${cx + s * (ex + bw)} ${by - 1} L${cx + s * (ex - bw) * 0.6} ${by + 0.3}`,
+        raised: (s) => `M${cx + s * (ex + bw)} ${by - 0.6} Q${cx + s * ex} ${by - 3.4} ${cx + s * (ex - bw) * 0.6} ${by - 1.2}`,
+      }[o.brow || "stern"];
+      const my = cy + ry * 0.55, mw = rx * 0.42;
+      const mouth = {
+        frown: `<path d="M${cx - mw} ${my + 1.2} Q${cx} ${my - 1.4} ${cx + mw} ${my + 1.2}" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+        flat: `<path d="M${cx - mw} ${my} L${cx + mw} ${my}" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>`,
+        grin: `<path d="M${cx - mw} ${my - 1} Q${cx} ${my + 3} ${cx + mw} ${my - 1}" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+        smirk: `<path d="M${cx - mw * 0.7} ${my + 0.6} Q${cx + mw * 0.2} ${my + 1.4} ${cx + mw} ${my - 1.4}" stroke="${ink}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+        grimace: `<rect x="${cx - mw}" y="${my - 1.6}" width="${mw * 2}" height="3.4" rx="1.4" fill="${ink}"/><path d="M${cx - mw + 0.8} ${my + 0.1} L${cx + mw - 0.8} ${my + 0.1} M${cx - mw * 0.4} ${my - 1.4} L${cx - mw * 0.4} ${my + 1.6} M${cx + mw * 0.3} ${my - 1.4} L${cx + mw * 0.3} ${my + 1.6}" stroke="${mid}" stroke-width=".6"/>`,
+        shout: `<path d="M${cx - mw} ${my - 1.6} Q${cx} ${my - 2.6} ${cx + mw} ${my - 1.6} Q${cx + mw * 0.6} ${my + 4.6} ${cx} ${my + 4.8} Q${cx - mw * 0.6} ${my + 4.6} ${cx - mw} ${my - 1.6} Z" fill="${ink}"/><path d="M${cx - mw * 0.7} ${my - 1.2} L${cx + mw * 0.7} ${my - 1.2}" stroke="${hi}" stroke-width="1" opacity=".7"/>`,
+        fangs: `<path d="M${cx - mw * 1.3} ${my - 1.6} Q${cx} ${my + 5.4} ${cx + mw * 1.3} ${my - 1.6} Z" fill="${ink}"/><path d="M${cx - mw * 0.9} ${my - 0.6} l1 3 l1 -2.6 M${cx + mw * 0.9} ${my - 0.6} l-1 3 l-1 -2.6 M${cx - mw * 0.3} ${my + 0.4} l.8 1.8 l.8 -1.6 M${cx + mw * 0.3} ${my + 0.4} l-.8 1.8 l-.8 -1.6" fill="${hi}" stroke="${hi}" stroke-width=".4"/>`,
+        smile: `<path d="M${cx - mw} ${my - 0.6} Q${cx} ${my + 2.6} ${cx + mw} ${my - 0.6}" stroke="${ink}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`,
+      }[o.mouth || "flat"];
+      const beard = o.beard
+        ? `<path d="M${cx - rx * 0.95} ${cy + ry * 0.1} Q${cx - rx * 0.9} ${cy + ry * (o.beard === "long" ? 1.9 : 1.4)} ${cx} ${cy + ry * (o.beard === "long" ? 2.2 : 1.55)} Q${cx + rx * 0.9} ${cy + ry * (o.beard === "long" ? 1.9 : 1.4)} ${cx + rx * 0.95} ${cy + ry * 0.1} Q${cx + rx * 0.6} ${cy + ry * 0.75} ${cx} ${my - 2.6} Q${cx - rx * 0.6} ${cy + ry * 0.75} ${cx - rx * 0.95} ${cy + ry * 0.1} Z" fill="${S}"/>
+           ${[-0.6, -0.3, 0, 0.3, 0.6].map((k) => `<path d="M${cx + k * rx} ${my + 1.5} q${k * 2} ${ry * 0.5} ${k * 1.2} ${ry * (o.beard === "long" ? 1.1 : 0.7)}" stroke="${lo}" stroke-width=".7" fill="none" opacity=".7"/>`).join("")}`
+        : "";
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${S}"/>
+        <ellipse cx="${cx + rx * 0.45}" cy="${cy + ry * 0.2}" rx="${rx * 0.5}" ry="${ry * 0.8}" fill="${lo}" opacity=".35" ${soft}/>
+        <ellipse cx="${cx - rx * 0.35}" cy="${cy - ry * 0.45}" rx="${rx * 0.4}" ry="${ry * 0.22}" fill="${hi}" opacity=".45" ${soft}/>
+        <path d="M${cx - rx * 0.85} ${by + 2.2} Q${cx} ${by - 0.6} ${cx + rx * 0.85} ${by + 2.2}" stroke="${lo}" stroke-width="2.4" fill="none" opacity=".45" ${soft}/>
+        ${eye(cx - ex)}${eye(cx + ex)}
+        <path d="${brow(-1)} M${brow(1).slice(1)}" stroke="${ink}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+        <path d="M${cx - 0.4} ${ey + 1} L${cx - 1.6} ${cy + ry * 0.3} L${cx + 1.4} ${cy + ry * 0.32}" stroke="${lo}" stroke-width="1" fill="none" stroke-linejoin="round"/>
+        ${beard}${o.beard ? `<path d="M${cx - mw * 1.2} ${my - 1.8} Q${cx} ${my - 3.6} ${cx + mw * 1.2} ${my - 1.8}" stroke="${mid}" stroke-width="2.2" fill="none"/>` : ""}${mouth}`;
+    };
+    const shoulders = (w = 36, top = 72) => `<path d="M${50 - w} 101 C${50 - w + 2} ${top + 8} ${50 - 14} ${top} 50 ${top} C${50 + 14} ${top} ${50 + w - 2} ${top + 8} ${50 + w} 101 Z" fill="${S}"/>
+      <path d="M${50 + 10} ${top + 2} C${50 + 26} ${top + 6} ${50 + w - 4} ${top + 14} ${50 + w} 101 L${50 + 14} 101 Z" fill="${lo}" opacity=".4" ${soft}/>`;
+    const neck = (w = 7, y1 = 58, y2 = 76) => `<rect x="${50 - w}" y="${y1}" width="${w * 2}" height="${y2 - y1}" fill="${SV}"/>`;
+    const glowDot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="${G}" opacity=".45" ${blur}/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff6d8"/>`;
+
+    const ART = {
+      soldier: () => `${shoulders(34, 74)}${neck(7, 60, 76)}
+        <path d="M74 102 L74 46 L77 40 L80 46 L80 102 Z" fill="${S}"/>
+        <path d="M74 56 l2 1.6 l-2 1.6 M80 66 l-2 1.4 l2 1.4 M74 74 l1.6 1.2 l-1.6 1.2" fill="${shade(G, -0.6)}" stroke="${lo}" stroke-width=".6"/>
+        <path d="M77 42 L77 100" stroke="${hi}" stroke-width=".6" opacity=".7"/>
+        <rect x="68" y="84" width="18" height="4" rx="1.5" fill="${SV}"/>
+        <circle cx="30" cy="90" r="17" fill="${S}"/><circle cx="30" cy="90" r="17" fill="none" stroke="${lo}" stroke-width="2"/>
+        <circle cx="30" cy="90" r="4.5" fill="${SV}" stroke="${lo}" stroke-width=".8"/>
+        <path d="M19 81 q3 2 2 5 M37 97 q-2 -3 1 -5 M22 98 q2 -1 4 0" stroke="${ink}" stroke-width=".9" fill="none" opacity=".7"/>
+        ${face(50, 52, 12.5, 13.5, { eyes: "carved", brow: "worried", mouth: "grimace" })}
+        <path d="M64 46 q1.6 2.8 0 4 q-1.6 -1.2 0 -4 Z" fill="#cfe8ff" opacity=".85"/>
+        <path d="M37 44 C37 28 63 28 63 44 Z" fill="${S}"/>
+        <path d="M44 31 C47 29.6 53 29.6 56 31" stroke="${hi}" stroke-width="1.2" fill="none" opacity=".7"/>
+        <ellipse cx="50" cy="44.5" rx="23" ry="4.6" fill="${S}"/><ellipse cx="50" cy="45.6" rx="22" ry="3" fill="${lo}" opacity=".5"/>
+        ${[-14, -5, 5, 14].map((x) => `<circle cx="${50 + x}" cy="${40 - Math.abs(x) * 0.12}" r=".9" fill="${lo}"/>`).join("")}`,
+
+      shieldbro: () => `${shoulders(35, 72)}${neck(7, 58, 74)}
+        <path d="M80 102 L80 22" stroke="${mid}" stroke-width="3"/>
+        <path d="M80 8 L84.5 20 L80 25 L75.5 20 Z" fill="${S}" stroke="${lo}" stroke-width=".6"/>
+        ${face(50, 50, 12, 13.5, { eyes: "carved", brow: "stern", mouth: "smile" })}
+        <path d="M37.5 45 C37 30 63 30 62.5 45 L60 45 C59 37 41 37 40 45 Z" fill="${S}"/>
+        <path d="M37.5 45 L37.5 56 L40.6 58 L41 44 Z M62.5 45 L62.5 56 L59.4 58 L59 44 Z" fill="${S}"/>
+        <path d="M48.6 40 L51.4 40 L51.2 54 L48.8 54 Z" fill="${SV}" stroke="${lo}" stroke-width=".4"/>
+        <path d="M50 30 L50 40" stroke="${lo}" stroke-width=".8"/>
+        <path d="M29 102 L29 80 Q50 72 71 80 L71 102 Z" fill="${S}" stroke="${lo}" stroke-width="1.6"/>
+        <path d="M44 84 L50 84 L50 92 Q47 96 44 92 Z M50 86 L56 86 L56 94 Q53 98 50 94 Z" fill="${hi}" stroke="${ink}" stroke-width=".7" opacity=".9"/>`,
+
+      gargoyle: () => `
+        <path d="M34 72 C22 60 12 40 6 18 C12 26 16 26 18 22 C20 30 24 32 27 30 C28 40 32 46 38 50 Z" fill="${S}"/>
+        <path d="M66 72 C78 60 88 40 94 18 C88 26 84 26 82 22 C80 30 76 32 73 30 C72 40 68 46 62 50 Z" fill="${S}"/>
+        <path d="M6 18 L30 56 M18 22 L33 54 M27 30 L36 52 M94 18 L70 56 M82 22 L67 54 M73 30 L64 52" stroke="${lo}" stroke-width="1" opacity=".8"/>
+        ${shoulders(38, 70)}
+        <path d="M30 38 C22 34 18 26 20 16 C24 24 28 28 35 31 Z M70 38 C78 34 82 26 80 16 C76 24 72 28 65 31 Z" fill="${SV}" stroke="${lo}" stroke-width=".6"/>
+        <path d="M34 44 L24 38 L34 50 Z M66 44 L76 38 L66 50 Z" fill="${S}"/>
+        ${face(50, 50, 16, 15, { eyes: "glow", brow: "angry", mouth: "fangs" })}
+        <ellipse cx="50" cy="52.5" rx="5" ry="3" fill="${S}"/><circle cx="48" cy="53.4" r=".9" fill="${ink}"/><circle cx="52" cy="53.4" r=".9" fill="${ink}"/>`,
+
+      charger: () => `
+        <path d="M84 6 L58 64" stroke="${mid}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M84 6 L80 18 L88 12 Z" fill="${hi}"/><path d="M82 12 L96 10 L92 16 L80 18 Z" fill="${G}" opacity=".85"/>
+        <path d="M70 101 C72 84 74 70 70 56 C66 44 60 34 58 26 L60 14 L54 22 L50 14 L48 24 C40 26 30 34 22 44 C16 50 16 58 22 60 C28 62 34 58 40 58 C42 64 42 74 38 101 Z" fill="${S}"/>
+        <path d="M58 26 C64 36 70 46 72 58 C74 70 72 86 70 101 L76 101 C80 84 80 66 76 52 C72 40 66 30 60 22 Z" fill="${shade(lo, -0.2)}"/>
+        ${[30, 40, 50, 62, 74, 86].map((y, i) => `<path d="M${64 + i * 1.6} ${y} q8 ${2} ${10} ${7}" stroke="${lo}" stroke-width="1.6" fill="none" opacity=".8"/>`).join("")}
+        <path d="M22 60 C28 62 34 58 40 58 L44 46 C36 44 28 48 22 52 Z" fill="${lo}" opacity=".35" ${soft}/>
+        <ellipse cx="22.5" cy="53" rx="1.4" ry="1" fill="${ink}"/>
+        <path d="M40 30 C34 38 28 44 22 50 M46 30 L44 58" stroke="${shade(G, -0.55)}" stroke-width="1.4" fill="none"/>
+        ${glowDot(42, 36, 1.4)}
+        <path d="M58 80 L84 80 L84 92 Q71 106 58 92 Z" fill="${S}" stroke="${lo}" stroke-width="1.2"/>
+        <path d="M71 81 L71 98 M60 88 L82 88" stroke="${G}" stroke-width="1.6" opacity=".7"/>`,
+
+      bastion: () => `
+        <path d="M8 101 L10 76 L20 72 L20 66 L24 66 L24 70 L30 70 L30 66 L34 66 L34 72 L66 72 L66 66 L70 66 L70 70 L76 70 L76 66 L80 66 L80 72 L90 76 L92 101 Z" fill="${S}"/>
+        <rect x="33" y="30" width="34" height="38" rx="2" fill="${S}"/>
+        <rect x="56" y="30" width="11" height="38" fill="${lo}" opacity=".35"/>
+        <path d="M31 22 h7 v8 h-7 Z M41.5 22 h7 v8 h-7 Z M51.5 22 h7 v8 h-7 Z M62 22 h7 v8 h-7 Z" fill="${S}" stroke="${lo}" stroke-width=".5"/>
+        <path d="M31 30 h38" stroke="${lo}" stroke-width="1.4"/>
+        ${[37, 44, 51, 58, 65].map((y, i) => `<path d="M33 ${y} h34 ${[0, 1, 2, 3].map((k) => `M${36 + k * 9 + (i % 2) * 4.5} ${y} v7`).join(" ")}" stroke="${lo}" stroke-width=".55" opacity=".7"/>`).join("")}
+        <rect x="37" y="42" width="10" height="2.6" fill="${G}" ${blur}/><rect x="53" y="42" width="10" height="2.6" fill="${G}" ${blur}/>
+        <rect x="38" y="42.6" width="8" height="1.4" fill="#fff4c8"/><rect x="54" y="42.6" width="8" height="1.4" fill="#fff4c8"/>
+        <rect x="42" y="56" width="16" height="3" rx="1" fill="${ink}"/>
+        <rect x="4" y="80" width="24" height="21" rx="6" fill="${S}" stroke="${lo}" stroke-width="1"/>
+        <rect x="72" y="80" width="24" height="21" rx="6" fill="${S}" stroke="${lo}" stroke-width="1"/>
+        <path d="M10 84 v8 M16 83 v9 M22 84 v8 M78 84 v8 M84 83 v9 M90 84 v8" stroke="${lo}" stroke-width="1" opacity=".8"/>`,
+
+      templar: () => `${shoulders(36, 74)}
+        <path d="M40 74 L46 101 M60 74 L54 101" stroke="${shade(G, -0.15)}" stroke-width="5" opacity=".85"/>
+        <path d="M43 84 h6 M51 84 h6 M44 94 h5 M51 94 h5" stroke="${ink}" stroke-width=".8" opacity=".6"/>
+        <path d="M22 101 L22 18" stroke="${mid}" stroke-width="3.4"/>
+        <path d="M22 20 C22 8 36 8 34 18 C33 24 26 24 27 18" stroke="${S}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        ${[34, 46, 58, 70].map((y) => `<path d="M20.4 ${y} l1.6 -2 l1.6 2 l-1.6 2 Z" fill="${G}" ${blur} opacity=".9"/><path d="M20.8 ${y} l1.2 -1.4 l1.2 1.4 l-1.2 1.4 Z" fill="#fff2c0"/>`).join("")}
+        <path d="M18 28 h8 M18 52 h8" stroke="${lo}" stroke-width="1.6"/>
+        ${face(50, 52, 12, 13.5, { eyes: "carved", brow: "raised", mouth: "shout", beard: "short" })}
+        <path d="M37 44 L39 18 L50 30 L61 18 L63 44 Q50 40 37 44 Z" fill="${S}"/>
+        <path d="M50 30 L50 43 M44 36 L56 36" stroke="${G}" stroke-width="1.8" opacity=".75" ${blur}/>
+        <path d="M50 30 L50 43 M44.5 36 L55.5 36" stroke="#fff0c0" stroke-width=".7"/>
+        <path d="M37 44 Q50 40 63 44" stroke="${shade(G, -0.15)}" stroke-width="2.4" fill="none"/>`,
+
+      inquisitor: () => `
+        <path d="M20 101 C22 70 26 40 34 24 C40 12 60 12 66 24 C74 40 78 70 80 101 Z" fill="${S}"/>
+        <path d="M60 18 C70 34 76 64 80 101 L66 101 C64 70 62 44 56 28 Z" fill="${lo}" opacity=".55"/>
+        <path d="M36 70 C36 46 40 30 50 28 C60 30 64 46 64 70 Z" fill="${ink}"/>
+        <g opacity=".9">${face(50, 52, 9.5, 13, { eyes: "glow", brow: "angry", mouth: "smirk" })}</g>
+        <path d="M43 56 q2 4 1 8 M57 56 q-2 4 -1 8" stroke="${ink}" stroke-width="1" fill="none" opacity=".8"/>
+        <path d="M38 40 C42 32 58 32 62 40 L62 34 C56 26 44 26 38 34 Z" fill="${ink}" opacity=".7" ${soft}/>
+        <path d="M76 101 C74 90 80 82 76 72 C72 62 80 56 78 46" stroke="${mid}" stroke-width="3" fill="none"/>
+        <path d="M78 46 L73 36 L78 24 L83 36 Z" fill="#141018" stroke="${G}" stroke-width=".6"/><path d="M78 26 L80 36 L78 44" stroke="#8c7cb0" stroke-width=".7" fill="none"/>
+        <g opacity=".5" ${blur}>${[20, 40, 60, 80].map((x, i) => `<path d="M${x - 14} ${96 - i % 2 * 4} q10 -8 20 0 t20 0" stroke="${G}" stroke-width="3" fill="none" opacity=".6"/>`).join("")}</g>`,
+
+      valkyrie: () => `${shoulders(34, 74)}
+        <path d="M62 82 L90 14" stroke="${mid}" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="88" cy="16" r="8" fill="${S}" stroke="${lo}" stroke-width=".8"/>
+        ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const r = a * Math.PI / 180; return `<path d="M${88 + Math.cos(r) * 7} ${16 + Math.sin(r) * 7} L${88 + Math.cos(r) * 12} ${16 + Math.sin(r) * 12} L${88 + Math.cos(r + 0.3) * 7.5} ${16 + Math.sin(r + 0.3) * 7.5} Z" fill="${hi}" stroke="${lo}" stroke-width=".4"/>`; }).join("")}
+        <path d="M14 101 L26 78 L22 80 L28 70 L24 72 L30 62" stroke="${S}" stroke-width="2.6" fill="none" stroke-linejoin="bevel"/>
+        <path d="M37 50 C33 62 34 76 38 90 M63 50 C67 62 66 76 62 90" stroke="${S}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        ${[56, 64, 72, 80].map((y) => `<path d="M${34.5} ${y} l5 2 M${65.5} ${y} l-5 2" stroke="${lo}" stroke-width=".8"/>`).join("")}
+        ${face(50, 52, 12, 13.5, { eyes: "carved", brow: "angry", mouth: "shout" })}
+        <path d="M37 46 C36 30 64 30 63 46 L60 46 C59 38 41 38 40 46 Z" fill="${S}"/>
+        <path d="M48.8 40 h2.4 v9 h-2.4 Z" fill="${SV}"/>
+        <path d="M37 40 C28 34 20 24 16 12 C22 18 28 20 30 18 C28 24 32 28 36 30 Z M63 40 C72 34 80 24 84 12 C78 18 72 20 70 18 C72 24 68 28 64 30 Z" fill="${S}" stroke="${lo}" stroke-width=".6"/>
+        <path d="M20 16 L34 34 M26 20 L36 34 M80 16 L66 34 M74 20 L64 34" stroke="${lo}" stroke-width=".6" opacity=".8"/>`,
+
+      sovereign: () => `${shoulders(40, 74)}
+        <ellipse cx="22" cy="82" rx="16" ry="12" fill="${S}"/><ellipse cx="78" cy="82" rx="16" ry="12" fill="${S}"/>
+        <path d="M10 80 q12 -8 24 0 M66 80 q12 -8 24 0" stroke="${lo}" stroke-width="1.2" fill="none"/>
+        ${[[16, 84], [24, 88], [74, 86], [84, 84]].map(([x, y]) => `<path d="M${x} ${y} l2 -3 l2 3 l-2 3 Z M${x + 2} ${y - 3} v6" stroke="${G}" stroke-width=".7" fill="none" opacity=".85"/>`).join("")}
+        <path d="M48 101 L48 90 L52 90 L52 101" fill="${hi}"/><path d="M47 92 L50 102 L53 92" fill="${hi}" opacity=".6"/>
+        <rect x="38" y="87" width="24" height="3.4" rx="1.2" fill="${SV}" stroke="${lo}" stroke-width=".5"/>
+        <rect x="48" y="76" width="4" height="11" fill="${S}"/>
+        <rect x="43" y="77" width="14" height="5" rx="2.4" fill="${S}" stroke="${lo}" stroke-width=".6"/><rect x="43" y="82" width="14" height="5" rx="2.4" fill="${S}" stroke="${lo}" stroke-width=".6"/>
+        <circle cx="50" cy="74" r="2.6" fill="${S}" stroke="${G}" stroke-width=".6"/>
+        ${face(50, 50, 12, 14, { eyes: "carved", brow: "stern", mouth: "frown", beard: "long" })}
+        <path d="M36 40 L36 30 L41 35 L45 24 L50 32 L55 24 L59 35 L64 30 L64 40 Z" fill="${S}" stroke="${lo}" stroke-width=".7"/>
+        <rect x="35.5" y="38" width="29" height="5" rx="1" fill="${S}" stroke="${lo}" stroke-width=".7"/>
+        ${[41, 50, 59].map((x) => `<circle cx="${x}" cy="40.5" r="1.3" fill="${G}" opacity=".85"/>`).join("")}
+        ${[45, 55].map((x) => `<circle cx="${x}" cy="24" r="1.2" fill="${hi}"/>`).join("")}`,
+
+      automaton: () => `
+        <path d="M12 101 L16 80 L34 74 L66 74 L84 80 L88 101 Z" fill="${G}" opacity=".5" ${blur}/>
+        <path d="M12 101 L15 82 L32 76 L47 76 L47 101 Z M88 101 L85 82 L68 76 L53 76 L53 101 Z" fill="${S}"/>
+        <path d="M8 78 L28 70 L30 74 L12 82 Z M92 78 L72 70 L70 74 L88 82 Z" fill="${S}" stroke="${lo}" stroke-width=".5"/>
+        <circle cx="50" cy="90" r="9" fill="${G}" opacity=".7" ${blur}/><circle cx="50" cy="90" r="5" fill="#e8fbff"/>
+        <circle cx="50" cy="90" r="7" fill="none" stroke="${S}" stroke-width="2.4"/>
+        <rect x="46" y="62" width="8" height="12" fill="${G}" opacity=".6" ${blur}/>
+        <path d="M36 28 L64 28 L67 44 L50 48 L33 44 Z" fill="${G}" opacity=".55" ${blur}/>
+        <path d="M37 26 L49 24 L49 40 L35 42 Z M51 24 L63 26 L65 42 L51 40 Z" fill="${S}" stroke="${lo}" stroke-width=".6"/>
+        <path d="M35 46 L49 45 L49 62 L39 60 Z M51 45 L65 46 L61 60 L51 62 Z" fill="${S}" stroke="${lo}" stroke-width=".6"/>
+        <path d="M37 43.5 L63 43.5" stroke="${G}" stroke-width="3" ${blur}/><path d="M38 43.5 L62 43.5" stroke="#e8fbff" stroke-width="1.2"/>
+        <path d="M40 30 l4 3 M60 30 l-4 3 M42 52 h5 M53 52 h5 M44 56 h12" stroke="${G}" stroke-width=".6" opacity=".8"/>
+        <path d="M22 86 l6 -6 l6 4 M78 86 l-6 -6 l-6 4" stroke="${G}" stroke-width=".8" fill="none" opacity=".8"/>`,
+
+      tactician: () => `
+        <ellipse cx="50" cy="60" rx="36" ry="40" fill="${G}" opacity=".18" ${blur}/>
+        <g opacity=".82">
+        <path d="M16 101 C18 84 30 74 50 72 C70 74 82 84 84 101 L80 96 L76 101 L72 95 L67 101 L62 96 L56 101 L50 95 L44 101 L38 96 L33 101 L28 95 L24 101 L20 96 Z" fill="${S}"/>
+        <path d="M34 66 C30 52 32 36 40 30 C46 26 54 26 60 30 C68 36 70 52 66 66 Z" fill="${S}"/>
+        ${face(50, 50, 11, 13, { eyes: "glow", brow: "raised", mouth: "smile", beard: "long" })}
+        <path d="M38 42 C38 30 62 30 62 42 C58 36 42 36 38 42 Z" fill="${hi}" opacity=".8"/>
+        </g>
+        <path d="M70 92 L90 30" stroke="${G}" stroke-width="2.6" ${blur}/><path d="M70 92 L90 30" stroke="#ffffff" stroke-width="1"/>
+        <path d="M90 22 L92 28 L98 30 L92 32 L90 38 L88 32 L82 30 L88 28 Z" fill="#ffffff"/><circle cx="90" cy="30" r="6" fill="${G}" opacity=".6" ${blur}/>
+        <circle cx="72" cy="90" r="3.4" fill="${S}"/>`,
+    };
+
+    const veins = C.veins ? `<g opacity=".35" stroke="${hi}" stroke-width=".4" fill="none">
+        <path d="M20 90 q8 -6 14 -2 t12 -6 M60 84 q8 4 14 -2 t10 4 M40 58 q4 -2 6 2"/></g>` : "";
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.bg[0]}"/><stop offset="1" stop-color="${C.bg[1]}"/></linearGradient>
+        <linearGradient id="s${u}" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+        <linearGradient id="sv${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+        <filter id="soft${u}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.4"/></filter>
+        <filter id="gl${u}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.6"/></filter>
+        <radialGradient id="glow${u}" cx="0.5" cy="0.4" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="vig${u}" cx="0.5" cy="0.5" r="0.75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#bg${u})"/>
+      <ellipse cx="50" cy="42" rx="40" ry="34" fill="url(#glow${u})"/>
+      ${ART[kind]()}
+      ${veins}
+      <rect width="100" height="100" fill="url(#vig${u})"/>
+    </svg>`;
+  }
+
   // ---------- the whole portrait ----------
   let n = 0;
   function svg(bot) {
+    if (bot.look && bot.look.statue) return statue(bot);
     const u = `${bot.id}${n++}`;
     const L = Object.assign({
       bg: ["#8fa3a8", "#6f8489"], skin: "light", hair: ["#4a2e1e", "#76503a"], hairStyle: "short",

@@ -2143,6 +2143,7 @@ class Board3D {
     const dt = Math.min(0.05, (now - (this._lastFrame || now)) / 1000);
     this._lastFrame = now;
     this._updateDebris(dt);
+    if (this.onFrame) this.onFrame(now, dt);
     if (this.flames) this.flames.forEach((f) => {
       const k = 1 + 0.08 * Math.sin(now / 90 + f.seed) + 0.05 * Math.sin(now / 37 + f.seed * 3);
       f.flame.scale.set(0.22 * f.size * (2 - k), 0.44 * f.size * k, 1);

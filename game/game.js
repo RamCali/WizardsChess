@@ -17,7 +17,7 @@
   // ---------- State ----------
   const board = new Board3D($("#stage"));
   board.setGraphics(localStorage.getItem("wc.graphics") || "simple"); // chosen in Settings on the title screen
-  board.setPieceStyle("figures");   // stone statue armies
+  board.enableArcane(); // the Slab of Whispering Obsidian: bronze vs frost-glass
   let chess = new Chess();
   let bot = BOTS[0];
   let colorChoice = "w";
@@ -149,6 +149,11 @@
     $("#topview-btn").classList.remove("hidden");
     $("#eval-bar").classList.toggle("flip", you === "b");
     setEval(0);
+    board.setSelection(null);
+    board.setCheck(null);
+    await board.marchHome();   // banished pieces rise from the quicksilver and march home, then bow
+    if (myGame !== gameId) return;
+    board.awaken();
     board.setPosition(chess);
     board.setLastMove(null);
     board.setCheck(null);
@@ -748,6 +753,7 @@
       title = `${bot.name} won`; sub = "You resigned."; icon = avatarSVG(bot);
       say(line("resign"));
     } else if (chess.in_checkmate()) {
+      board.kingFalls(kingSquare(chess.turn()));
       const youWon = chess.turn() !== you;
       title = youWon ? "You won!" : `${bot.name} won`;
       sub = "by checkmate";
