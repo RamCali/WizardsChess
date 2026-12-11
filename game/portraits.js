@@ -151,37 +151,65 @@ const Portraits = (() => {
   }
 
   // ---------- hair (drawn over the face) ----------
-  function hair(style, c1, c2) {
-    const hl = c2;
-    switch (style) {
-      case "swoop":
-        return `<path d="M35 43 C33 30 40 21 51 21 C61 21 67 28 65 41 C64 36 62 33 59 32 C56 34 50 34.5 45 33 C46.5 35 46.5 37 45.5 38.5 C42 36.5 40.5 35.5 39 35 C37 37 36 40 35 43 Z" fill="${c1}"/>
-          <path d="M39 27 C44 23 52 22 58 24.5 M42 31 C47 28 55 28 60 30 M50 21.5 C53 19 57 19 59.5 21" stroke="${hl}" stroke-width=".8" fill="none" opacity=".85"/>
-          <path d="M57 22 C60 19.5 63.5 20.5 64.5 23 C62.5 22.5 60.5 22.8 59 24 Z" fill="${shade(c1, -0.2)}"/>`;
-      case "short":
-        return `<path d="M36.4 42 C35 29 41 23.5 50 23.5 C59 23.5 65 29 63.6 42 C62.6 36.5 60.5 33 57 32 C52 31 46 31.3 42 32.6 C39 34 37.5 37.5 36.4 42 Z" fill="${c1}"/>
-          <path d="M41 28 C45 25.5 55 25.5 59 28" stroke="${hl}" stroke-width=".7" fill="none" opacity=".7"/>`;
-      case "curly":
-        return `<g fill="${c1}">
-            ${[[38, 36, 4.2], [41, 30, 4.8], [46.5, 26.5, 5], [53, 26, 5], [58.6, 29.5, 4.8], [62, 35.5, 4.2], [44, 32, 4], [50, 31, 4], [56, 32.5, 4]]
-              .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}
-          </g>
-          <g fill="none" stroke="${hl}" stroke-width=".7" opacity=".7">
-            <path d="M44 25 a3 3 0 0 1 4 -1 M52 24.5 a3 3 0 0 1 4 1 M39 31 a3 3 0 0 1 3 -2.5 M59.5 29 a3 3 0 0 1 2.5 3"/>
-          </g>`;
-      case "spiky":
-        return `<path d="M36 42 C35 35 36.5 31 38 29 L36 22 L42 26 L43 18 L47.5 24.5 L51 16.5 L54 24 L59 18.5 L59.5 26 L65 23 L62.5 30 C64 33 64.5 37 64 42 C62.5 37 60 34 56 33 C50 32 44 32.5 41 34.5 C38.5 36.5 37 39 36 42 Z" fill="${c1}"/>
-          <path d="M43 22 L45 28 M51 19 L51.5 27 M58 22 L56 28" stroke="${hl}" stroke-width=".8" opacity=".75"/>`;
-      case "slick":
-        return `<path d="M36.5 41 C35 28 41 22 50.5 22 C60 22 65.5 28 63.6 41 C63 35 61 31.5 57 30.5 C51 29.5 45 30 41.5 31.5 C38.8 33.5 37.3 37 36.5 41 Z" fill="${c1}"/>
-          <path d="M42 26.5 C48 23.5 56 23.5 61 27.5 M40.5 30 C46 27 55 26.5 62 31 M45 23.5 C51 22 56 22.5 59 24.5" stroke="${hl}" stroke-width=".8" fill="none" opacity=".85"/>`;
-      case "buzz":
-        return `<path d="M36.6 41 C35.5 29 41 24.5 50 24.5 C59 24.5 64.5 29 63.4 41 C62.5 36.5 60.5 34 57 33.4 C52 32.8 47 32.8 43 33.4 C39.5 34 37.5 36.5 36.6 41 Z" fill="${c1}" opacity=".9"/>`;
-      case "under":
-        // only a little shows under a cap or beanie
-        return `<path d="M36.5 40 C36.5 44 37 46 37.6 48 L39.2 41 Z M63.5 40 C63.5 44 63 46 62.4 48 L60.8 41 Z" fill="${c1}"/>`;
-    }
-    return "";
+  // Hair is drawn in two layers: the back of the hair (behind the head and ears, so the
+  // sides look natural) and the front (the hairline and fringe), shaded with a soft shine.
+  const HAIR = {
+    short: [`<path d="M36.5 41 C35.5 30 41 24 50 24 C59 24 64.5 30 63.5 41 C62.5 37 61 34.5 58.5 33.5 C54 32.3 46 32.3 41.5 33.5 C39 34.5 37.5 37 36.5 41 Z"/>`],
+    swoop: [`<path d="M36.4 42 C35 30 41 23.2 50.5 23.2 C59.5 23.2 65 29.5 63.6 41 C62.8 37.6 61.6 35.6 59.6 34.6 C55 35.6 48.5 35 43.6 32.4 C42.6 35.4 40.6 37.4 38.6 38.4 C37.6 39.3 37 40.4 36.4 42 Z"/>`],
+    slick: [`<path d="M36.6 40.5 C35.4 28.5 41 22.6 50.5 22.6 C60 22.6 65 28.5 63.5 40.5 C62.8 35.5 60.8 32 57.5 31 C52 29.8 46 30.2 42 31.6 C39.2 33.2 37.5 36.5 36.6 40.5 Z"/>`],
+    buzz: [`<path d="M36.8 41 C35.8 29.5 41.2 24.6 50 24.6 C58.8 24.6 64.2 29.5 63.2 41 C62.4 37 60.6 34.6 57.2 33.8 C52.4 33.1 47.6 33.1 42.8 33.8 C39.4 34.6 37.6 37 36.8 41 Z"/>`],
+    spiky: [`<path d="M36 42 C35 35 36.5 31 38 29 L36.5 22.5 L42 25.8 L43.2 18.6 L47.6 24.2 L51 17 L54 23.8 L58.8 19 L59.4 25.8 L64.5 23.4 L62.5 30 C64 33 64.5 37 64 42 C62.5 37.5 60 34.5 56 33.5 C50 32.5 44 33 41 34.8 C38.6 36.6 37 39 36 42 Z"/>`],
+    curly: [[38, 37, 4.2], [40.5, 30.5, 4.8], [45.5, 26.5, 5], [51, 25.2, 5.2], [56.8, 27, 5], [61, 31.5, 4.6], [62.5, 37.2, 4], [44, 32.5, 4], [50, 31.4, 4.2], [56, 32.6, 4]]
+      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`),
+    under: [`<path d="M36.5 40 C36.5 44 37 46 37.6 48 L39.2 41 Z"/>`, `<path d="M63.5 40 C63.5 44 63 46 62.4 48 L60.8 41 Z"/>`],
+    // shaggy locks poking out under a beanie
+    underLong: [`<path d="M35.4 38 C34.6 45 35.4 50 37.4 53 C37.6 48 38.6 44 40.6 41.2 C42.6 40.2 44 40.6 45 41.6 C45.2 40.4 44.8 39.4 44 38.6 Z"/>`,
+      `<path d="M64.6 38 C65.4 45 64.6 50 62.6 53 C62.4 48 61.4 44 59.4 41.2 C57.4 40.2 56 40.6 55 41.6 C54.8 40.4 55.2 39.4 56 38.6 Z"/>`],
+    // a kid's bowl cut with a straight fringe
+    bowl: [`<path d="M35.6 44 C34 29 40.6 22.4 50 22.4 C59.4 22.4 66 29 64.4 44 C63.8 41.6 63 40 62 39.4 C58 38.8 52 38.6 50 38.6 C48 38.6 42 38.8 38 39.4 C37 40 36.2 41.6 35.6 44 Z"/>`],
+    // grey at the sides, bald on top
+    receding: [`<path d="M36.2 44 C35.4 38 36 34 38 31.4 C38.6 34 39 37 39.2 40 C38.2 41 37 42.4 36.2 44 Z"/>`,
+      `<path d="M63.8 44 C64.6 38 64 34 62 31.4 C61.4 34 61 37 60.8 40 C61.8 41 63 42.4 63.8 44 Z"/>`],
+    bald: [],
+    // a crest of spikes down the middle, sides shaved
+    mohawk: [`<path d="M45.4 33 L44.2 23.4 L47.4 26 L48.4 18.4 L50.6 24.4 L53.2 19 L53.4 25.8 L56.6 23.6 L54.8 33 C52 32.2 48.4 32.2 45.4 33 Z"/>`],
+    // long hair parted in the middle, falling past the shoulders
+    long: [`<path d="M36.2 46 C34.6 30 41 22.6 50 22.6 C59 22.6 65.4 30 63.8 46 C63 40 61.4 35.6 58 32.6 C55 31 52 31.6 50 33.4 C48 31.6 45 31 42 32.6 C38.6 35.6 37 40 36.2 46 Z"/>`],
+    // sleek hair pulled back, with a ponytail at the back
+    ponytail: [`<path d="M36.6 42 C35.4 28.5 41 22.6 50.5 22.6 C60 22.6 65 28.5 63.5 42 C62.8 36 60.8 32.4 57.5 31.2 C52 29.6 46 30 42 31.6 C39.2 33.4 37.5 37 36.6 42 Z"/>`],
+    // two big curly puffs, one on each side
+    puffs: [[33.4, 30.5, 6.8], [66.6, 30.5, 6.8], [30.6, 25.6, 4.6], [69.4, 25.6, 4.6], [44.5, 27.5, 5.2], [55.5, 27.5, 5.2], [50, 25.6, 5.4], [40.4, 32.6, 3.8], [59.6, 32.6, 3.8]]
+      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`),
+    // short hair with a neat side part
+    sidepart: [`<path d="M36.6 41.6 C35.4 29 41 23 50.6 23 C59.6 23 64.8 29 63.4 41.6 C62.6 37 61.2 34.4 58.6 33.2 C54 31.2 47.4 30.8 42.4 32.6 C39.8 34.6 37.8 37.6 36.6 41.6 Z"/>`],
+  };
+  const HAIR_BACK = `<path d="M34.8 47 C32.8 34 39 22.6 50 22.6 C61 22.6 67.2 34 65.2 47 C64.4 43 63.4 40.6 62.6 39.4 L37.4 39.4 C36.6 40.6 35.6 43 34.8 47 Z"/>`;
+
+  function hairBack(style, c1) {
+    if (!style || ["under", "buzz", "bald", "mohawk", "puffs", "bowl"].includes(style)) return "";
+    if (style === "underLong") return `<g fill="${shade(c1, -0.18)}"><path d="M34.6 40 C33.6 48 34.6 54 36.6 57 L39 41 Z M65.4 40 C66.4 48 65.4 54 63.4 57 L61 41 Z"/></g>`;
+    if (style === "receding") return `<g fill="${shade(c1, -0.12)}"><path d="M35.6 47 C34.6 40 35.6 35 37.6 32 L37.6 40 Z M64.4 47 C65.4 40 64.4 35 62.4 32 L62.4 40 Z"/></g>`;
+    if (style === "long") return `<g fill="${shade(c1, -0.18)}"><path d="M34.4 44 C32.6 30 39 21.6 50 21.6 C61 21.6 67.4 30 65.6 44 C66.6 54 67.6 64 70 74 C64 76 59 74 57.6 70 L42.4 70 C41 74 36 76 30 74 C32.4 64 33.4 54 34.4 44 Z"/></g>`;
+    if (style === "ponytail") return `<g fill="${shade(c1, -0.18)}">${HAIR_BACK}<path d="M61.4 27.4 C67.6 26 71.4 30 70.6 37 C70 43 67.6 48 68.8 55 C65 52 63.4 46 63.8 40 C64 35 63.4 31 61.4 27.4 Z"/></g>`;
+    const back = style === "curly"
+      ? `<path d="M33.8 47 C31.5 32 38.5 21.5 50 21.5 C61.5 21.5 68.5 32 66.2 47 C65 43 64 40.6 62.8 39.4 L37.2 39.4 C36 40.6 35 43 33.8 47 Z"/>`
+      : HAIR_BACK;
+    return `<g fill="${shade(c1, -0.18)}">${back}</g>`;
+  }
+
+  function hair(style, c1, c2, u) {
+    const shapes = (HAIR[style] || []).join("");
+    if (!shapes) return "";
+    return `<defs>
+        <linearGradient id="hg${u}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="${shade(c2, 0.08)}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="${shade(c1, -0.15)}"/></linearGradient>
+        <clipPath id="hc${u}">${shapes}</clipPath>
+      </defs>
+      <g fill="url(#hg${u})">${shapes}</g>
+      <g clip-path="url(#hc${u})">
+        <ellipse cx="45" cy="27" rx="9" ry="3.2" fill="${shade(c2, 0.35)}" opacity=".45" filter="url(#soft${u})" transform="rotate(-12 45 27)"/>
+        <path d="M37 41 C38 35 42 32.8 50 32.6 C58 32.8 62 35 63 41" stroke="${shade(c1, -0.35)}" stroke-width="1.6" fill="none" opacity=".35" filter="url(#soft${u})"/>
+        ${style === "sidepart" ? `<path d="M43.6 24.6 C43 27.4 42.6 30 42.6 32.4" stroke="${shade(c1, -0.4)}" stroke-width=".7" fill="none"/>` : ""}
+      </g>`;
   }
 
   // ---------- hats and accessories ----------
@@ -241,51 +269,134 @@ const Portraits = (() => {
   }
 
   // ---------- face details ----------
-  function eyes(kind) {
-    if (kind === "happy") return `
-      <path d="M41.6 47.4 C43 45.8 45.6 45.8 47 47.4" stroke="#2a1a14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M53 47.4 C54.4 45.8 57 45.8 58.4 47.4" stroke="#2a1a14" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
-    const ry = kind === "narrow" ? 1.05 : kind === "wide" ? 1.75 : 1.45;
-    const lid = kind === "narrow" ? `<path d="M41.8 45.9 C43 45.2 45.6 45.2 46.8 45.9 M53.2 45.9 C54.4 45.2 57 45.2 58.2 45.9" stroke="#2a1a14" stroke-width="1" fill="none" stroke-linecap="round"/>` : "";
-    return `
-      <ellipse cx="44.3" cy="47" rx="2.3" ry="${ry}" fill="#fff"/><ellipse cx="55.7" cy="47" rx="2.3" ry="${ry}" fill="#fff"/>
-      <circle cx="44.5" cy="47.1" r="${Math.min(1.35, ry)}" fill="#3b2a20"/><circle cx="55.9" cy="47.1" r="${Math.min(1.35, ry)}" fill="#3b2a20"/>
-      <circle cx="45" cy="46.6" r=".45" fill="#fff"/><circle cx="56.4" cy="46.6" r=".45" fill="#fff"/>
-      <path d="M41.9 46 C43 ${46 - ry} 45.6 ${46 - ry} 46.8 46 M53.2 46 C54.4 ${46 - ry} 57 ${46 - ry} 58.1 46" stroke="#2a1a14" stroke-width=".8" fill="none" stroke-linecap="round"/>
-      ${lid}`;
+  // Face shapes: each changes the jaw and chin, so heads have different silhouettes.
+  const FACES = {
+    oval:   "M37 40 C37 28 63 28 63 40 C63.5 50 62 57 58 62 C54.5 66 45.5 66 42 62 C38 57 36.5 50 37 40 Z",
+    round:  "M35.6 42 C35.6 27.5 64.4 27.5 64.4 42 C64.8 52 62.4 58.6 57.4 62 C53.6 64.4 46.4 64.4 42.6 62 C37.6 58.6 35.2 52 35.6 42 Z",
+    square: "M36.4 40 C36.4 28 63.6 28 63.6 40 C63.9 49 63.8 55 61.8 59.6 C58.8 65 41.2 65 38.2 59.6 C36.2 55 36.1 49 36.4 40 Z",
+    long:   "M38.2 39 C38.2 26.6 61.8 26.6 61.8 39 C62.3 50 61 59.5 57 64.6 C54 68.2 46 68.2 43 64.6 C39 59.5 37.7 50 38.2 39 Z",
+    heart:  "M36.4 40 C36.4 27.6 63.6 27.6 63.6 40 C63.6 48 61 55.2 56.4 60.8 C53.4 64.6 46.6 64.6 43.6 60.8 C39 55.2 36.4 48 36.4 40 Z",
+  };
+
+  const NOSES = {
+    line:   (S) => `<path d="M50.4 47.5 C50.8 50.5 51.6 52.8 52.2 54 C51.2 54.8 49.6 54.8 48.6 54.2" stroke="${S[4]}" stroke-width=".65" fill="none"/>`,
+    button: (S) => `<ellipse cx="50" cy="53" rx="2" ry="1.5" fill="${S[2]}" opacity=".35"/><path d="M48.4 53.6 C49.4 54.6 50.6 54.6 51.6 53.6" stroke="${S[4]}" stroke-width=".6" fill="none"/>`,
+    long:   (S) => `<path d="M50.2 45.6 C50.8 50 51.8 53.8 52.6 55.6 C51.4 56.6 49.4 56.6 48.2 55.8" stroke="${S[4]}" stroke-width=".7" fill="none"/>`,
+    wide:   (S) => `<path d="M50.2 47.5 C50.5 50.5 51 52.5 51.8 53.4" stroke="${S[4]}" stroke-width=".6" fill="none"/><path d="M46.6 53.6 C47 55.6 49 55.8 50 55 C51 55.8 53 55.6 53.4 53.6" stroke="${S[4]}" stroke-width=".75" fill="none"/>`,
+    hooked: (S) => `<path d="M49.8 45.6 C52.8 49 53.6 52.8 52.4 55 C51.4 56 49.8 55.8 48.6 55" stroke="${S[4]}" stroke-width=".75" fill="none"/>`,
+  };
+
+  // eye positions can sit a little wider or closer, higher or lower
+  function eyes(kind, o = {}) {
+    const g = o.gap || 0, dy = o.dy || 0;
+    const L = 44.3 - g, R = 55.7 + g, Y = 47 + dy;
+    const ink = "#2a1a14", iris = o.iris || "#3b2a20";
+    const arc = (cx, up = 1) => `<path d="M${cx - 2.7} ${Y + 0.4} C${cx - 1.3} ${Y - 1.2 * up} ${cx + 1.3} ${Y - 1.2 * up} ${cx + 2.7} ${Y + 0.4}" stroke="${ink}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+    const open = (cx, rx, ry, pr, look = 0) => `
+      <ellipse cx="${cx}" cy="${Y}" rx="${rx}" ry="${ry}" fill="#fff"/>
+      <circle cx="${cx + 0.2 + look}" cy="${Y + 0.1}" r="${pr}" fill="${iris}"/>
+      <circle cx="${cx + 0.2 + look}" cy="${Y + 0.1}" r="${pr * 0.5}" fill="#120c08"/>
+      <circle cx="${cx + 0.7 + look}" cy="${Y - 0.4}" r="${pr * 0.34}" fill="#fff"/>
+      <path d="M${cx - rx - 0.2} ${Y - 0.9} C${cx - rx * 0.5} ${Y - ry - 0.5} ${cx + rx * 0.5} ${Y - ry - 0.5} ${cx + rx + 0.1} ${Y - 0.9}" stroke="${ink}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+    const lash = (cx, dir) => o.lashes ? `<path d="M${cx + dir * 2.4} ${Y - 1.4} l${dir * 1.3} -1.1 M${cx + dir * 1.6} ${Y - 1.9} l${dir * 0.9} -1.3" stroke="${ink}" stroke-width=".7" stroke-linecap="round"/>` : "";
+    const lid = (cx, rx, amt) => `<path d="M${cx - rx - 0.4} ${Y + 0.2 - amt} L${cx - rx - 0.4} ${Y - 3} L${cx + rx + 0.4} ${Y - 3} L${cx + rx + 0.4} ${Y + 0.2 - amt} C${cx + rx * 0.4} ${Y + 0.6 - amt} ${cx - rx * 0.4} ${Y + 0.6 - amt} ${cx - rx - 0.4} ${Y + 0.2 - amt} Z" fill="${o.skin}"/>
+      <path d="M${cx - rx - 0.3} ${Y + 0.2 - amt} C${cx - rx * 0.4} ${Y + 0.6 - amt} ${cx + rx * 0.4} ${Y + 0.6 - amt} ${cx + rx + 0.3} ${Y + 0.2 - amt}" stroke="${ink}" stroke-width="1" fill="none"/>`;
+    switch (kind) {
+      case "happy": return arc(L) + arc(R) + lash(L, -1) + lash(R, 1);
+      case "big": return open(L, 2.7, 2.3, 1.7) + open(R, 2.7, 2.3, 1.7) + lash(L, -1) + lash(R, 1);
+      case "wide": return open(L, 2.5, 2, 1.45) + open(R, 2.5, 2, 1.45);
+      case "wink": return open(L, 2.4, 1.6, 1.35) + `<path d="M${R - 2.7} ${Y} C${R - 1.2} ${Y + 1} ${R + 1.2} ${Y + 1} ${R + 2.7} ${Y - 0.2}" stroke="${ink}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+      case "sleepy": return open(L, 2.4, 1.5, 1.3) + open(R, 2.4, 1.5, 1.3) + lid(L, 2.4, 0.3) + lid(R, 2.4, 0.3);
+      case "narrow": return open(L, 2.4, 1.1, 1.05, 0.3) + open(R, 2.4, 1.1, 1.05, 0.3) + lid(L, 2.4, 0.5) + lid(R, 2.4, 0.5);
+      case "side": return open(L, 2.3, 1.5, 1.3, 0.9) + open(R, 2.3, 1.5, 1.3, 0.9) + lash(L, -1) + lash(R, 1);
+      case "fierce": return open(L, 2.4, 1.4, 1.3) + open(R, 2.4, 1.4, 1.3)
+        + `<path d="M${L - 2.6} ${Y - 1.6} L${L + 2.6} ${Y - 0.6} M${R + 2.6} ${Y - 1.6} L${R - 2.6} ${Y - 0.6}" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`;
+      default: return open(L, 2.3, 1.45, 1.3) + open(R, 2.3, 1.45, 1.3) + lash(L, -1) + lash(R, 1);
+    }
   }
 
-  function brows(kind, c) {
-    const s = `stroke="${c}" stroke-width="1.15" fill="none" stroke-linecap="round"`;
-    if (kind === "raised") return `<path d="M40.8 42.6 C42.8 41.4 45.4 41.4 47 42.4" ${s}/><path d="M53 41.4 C55 39.8 57.4 39.8 59.2 41.2" ${s}/>`;
-    if (kind === "focused") return `<path d="M40.8 42.6 C42.8 42.3 45.4 42.6 47 43.4" ${s}/><path d="M53 43.4 C54.6 42.6 57.2 42.3 59.2 42.6" ${s}/>`;
-    return `<path d="M40.8 43.4 C42.8 42.4 45.4 42.4 47 43.2" ${s}/><path d="M53 42.6 C55 41.6 57.4 41.8 59.2 42.8" ${s}/>`;
+  function brows(kind, c, o = {}) {
+    const g = o.gap || 0, dy = (o.dy || 0);
+    const w = kind === "bushy" ? 2.3 : kind === "thin" ? 0.8 : 1.25;
+    const s = `stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"`;
+    const t = `transform="translate(0 ${dy})"`;
+    const Lx = -g, Rx = g;
+    const pair = (l, r) => `<g ${t}><path d="${l}" ${s} transform="translate(${Lx} 0)"/><path d="${r}" ${s} transform="translate(${Rx} 0)"/></g>`;
+    switch (kind) {
+      case "raised": return pair("M40.8 42 C42.8 40.6 45.4 40.6 47 41.8", "M53 41.8 C54.6 40.6 57.2 40.6 59.2 42");
+      case "oneUp": return pair("M40.8 43.4 C42.8 42.6 45.4 42.6 47 43.2", "M53 41.6 C55 39.6 57.4 39.8 59.2 41.4");
+      case "angry": return pair("M40.6 41.8 C42.6 42.2 45 43 47.2 44.2", "M52.8 44.2 C55 43 57.4 42.2 59.4 41.8");
+      case "worried": return pair("M40.8 43.6 C42.8 43.2 45.2 42.2 47 41.2", "M53 41.2 C54.8 42.2 57.2 43.2 59.2 43.6");
+      case "focused": return pair("M40.8 42.6 C42.8 42.3 45.4 42.6 47 43.4", "M53 43.4 C54.6 42.6 57.2 42.3 59.2 42.6");
+      case "bushy": return pair("M40.4 43 C42.6 41.6 45.4 41.8 47.2 43", "M52.8 43 C54.6 41.8 57.4 41.6 59.6 43");
+      case "thin": return pair("M41 42.6 C43 41.4 45.4 41.4 46.8 42.2", "M53.2 42.2 C54.6 41.4 57 41.4 59 42.6");
+      default: return pair("M40.8 43.4 C42.8 42.4 45.4 42.4 47 43.2", "M53 42.6 C55 41.6 57.4 41.8 59.2 42.8");
+    }
   }
 
-  function mouth(kind) {
-    if (kind === "grin") return `
-      <path d="M43.8 57.4 C46 61.6 54 61.6 56.4 57.2 C53 58.6 47 58.6 43.8 57.4 Z" fill="#fff" stroke="#7a3a2c" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M43.4 57.2 C43 56.8 42.8 56.4 42.8 56 M56.8 57 C57.2 56.6 57.4 56.2 57.4 55.8" stroke="#7a3a2c" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
-    if (kind === "laugh") return `
-      <path d="M43.2 56.8 C45.5 63.5 54.5 63.5 56.8 56.8 C53 57.8 47 57.8 43.2 56.8 Z" fill="#7a2f28" stroke="#6a2a22" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M44.2 57.3 C47 58.2 53 58.2 55.8 57.3 L55.3 58.6 C52.5 59.3 47.5 59.3 44.7 58.6 Z" fill="#fff"/>
-      <path d="M47 61.6 C48.8 60.6 51.2 60.6 53 61.6" stroke="#e0807a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
-    if (kind === "smirk") return `
-      <path d="M45 58.4 C48 59.4 52.5 59 56.2 56.6" stroke="#7a3a2c" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M56.2 56.6 C56.7 56.2 57 55.8 57.1 55.4" stroke="#7a3a2c" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
-    // calm, gentle closed smile
-    return `<path d="M44.5 57.6 C47 60.2 53 60.2 55.5 57.6" stroke="#7a3a2c" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  function mouth(kind, o = {}) {
+    const lip = o.lips || "#7a3a2c";
+    switch (kind) {
+      case "grin": return `
+        <path d="M43.8 57.4 C46 61.6 54 61.6 56.4 57.2 C53 58.6 47 58.6 43.8 57.4 Z" fill="#fff" stroke="${lip}" stroke-width=".9" stroke-linejoin="round"/>
+        <path d="M43.4 57.2 C43 56.8 42.8 56.4 42.8 56 M56.8 57 C57.2 56.6 57.4 56.2 57.4 55.8" stroke="${lip}" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
+      case "gap": return `
+        <path d="M43 56.8 C45.5 62.6 54.5 62.6 57 56.8 C53 58.2 47 58.2 43 56.8 Z" fill="#6a2a22" stroke="${lip}" stroke-width=".9" stroke-linejoin="round"/>
+        <path d="M44 57.3 C46.5 58.3 48.6 58.4 49.4 58.4 L49.4 59.8 C47.6 59.8 45.6 59.2 44.4 58.5 Z M50.8 58.4 C51.6 58.4 53.6 58.3 56 57.3 L55.6 58.5 C54.4 59.2 52.4 59.8 50.8 59.8 Z" fill="#fff"/>
+        <path d="M47.2 61.2 C48.8 60.4 51.2 60.4 52.8 61.2" stroke="#e0807a" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+      case "laugh": return `
+        <path d="M43.2 56.8 C45.5 63.5 54.5 63.5 56.8 56.8 C53 57.8 47 57.8 43.2 56.8 Z" fill="#7a2f28" stroke="#6a2a22" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M44.2 57.3 C47 58.2 53 58.2 55.8 57.3 L55.3 58.6 C52.5 59.3 47.5 59.3 44.7 58.6 Z" fill="#fff"/>
+        <path d="M47 61.6 C48.8 60.6 51.2 60.6 53 61.6" stroke="#e0807a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      case "tongue": return `
+        <path d="M44 57 C46.5 61.4 53.5 61.4 56 57 C53 58 47 58 44 57 Z" fill="#6a2a22" stroke="${lip}" stroke-width=".9" stroke-linejoin="round"/>
+        <path d="M44.8 57.4 C47.4 58.2 52.6 58.2 55.2 57.4 L54.8 58.4 C52.4 58.9 47.6 58.9 45.2 58.4 Z" fill="#fff"/>
+        <path d="M51 59.4 C51 63.6 56.4 64 56 59.6 C54.6 60.2 52.6 60.2 51 59.4 Z" fill="#e8737a" stroke="#b8505a" stroke-width=".6"/>
+        <path d="M53.4 60.4 V62.2" stroke="#b8505a" stroke-width=".5"/>`;
+      case "smirk": return `
+        <path d="M45 58.4 C48 59.4 52.5 59 56.2 56.6" stroke="${lip}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M56.2 56.6 C56.7 56.2 57 55.8 57.1 55.4" stroke="${lip}" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
+      case "flat": return `<path d="M45.4 58.6 C47.4 58.2 49 58.8 50.6 58.4 C52.2 58 53.4 58.6 54.6 58.2" stroke="${lip}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+      case "o": return `<ellipse cx="50" cy="58.6" rx="2" ry="2.4" fill="#6a2a22" stroke="${lip}" stroke-width=".8"/>`;
+      case "teeth": return `
+        <path d="M43.4 56.8 C45 60.6 55 60.6 56.6 56.8 Z" fill="#fff" stroke="${lip}" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M43.8 57.8 C47 58.6 53 58.6 56.2 57.8 M47 57.2 V59.4 M50 57.4 V59.8 M53 57.2 V59.4" stroke="#c8bfb4" stroke-width=".45" fill="none"/>`;
+      case "lips": return `
+        <path d="M45 57.4 C46.6 56.4 48.6 56.4 50 57 C51.4 56.4 53.4 56.4 55 57.4 C53.4 58 46.6 58 45 57.4 Z" fill="${lip}"/>
+        <path d="M45 57.4 C47 60.4 53 60.4 55 57.4 C53 58.2 47 58.2 45 57.4 Z" fill="${shade(lip, 0.15)}"/>
+        <path d="M45 57.4 C47 58.4 53 58.4 55 57.4" stroke="${shade(lip, -0.35)}" stroke-width=".5" fill="none"/>`;
+      default: return `<path d="M44.5 57.6 C47 60.2 53 60.2 55.5 57.6" stroke="${lip}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+    }
   }
 
   function beard(kind, c) {
-    if (kind === "full") return `
-      <path d="M37.5 46 C37.5 56 41 65.5 50 66.5 C59 65.5 62.5 56 62.5 46 C61.5 52.5 59.5 57 56 58.8 C53 56.8 47 56.8 44 58.8 C40.5 57 38.5 52.5 37.5 46 Z" fill="${c}"/>
-      <path d="M44.5 56.6 C46.5 55.2 48.8 55.4 50 56.2 C51.2 55.4 53.5 55.2 55.5 56.6 C53.5 57.6 46.5 57.6 44.5 56.6 Z" fill="${c}"/>`;
-    if (kind === "stubble") return `
-      <path d="M38.5 50 C39 58 43 65 50 65.6 C57 65 61 58 61.5 50 C60 56 56 61 50 61.4 C44 61 40 56 38.5 50 Z" fill="${c}" opacity=".28"/>`;
+    const lo = shade(c, -0.15);
+    switch (kind) {
+      case "full": return `
+        <path d="M37.5 46 C37.5 56 41 65.5 50 66.5 C59 65.5 62.5 56 62.5 46 C61.5 52.5 59.5 57 56 58.8 C53 56.8 47 56.8 44 58.8 C40.5 57 38.5 52.5 37.5 46 Z" fill="${c}"/>
+        <path d="M44.5 56.6 C46.5 55.2 48.8 55.4 50 56.2 C51.2 55.4 53.5 55.2 55.5 56.6 C53.5 57.6 46.5 57.6 44.5 56.6 Z" fill="${lo}"/>`;
+      case "stubble": return `
+        <path d="M38.5 50 C39 58 43 65 50 65.6 C57 65 61 58 61.5 50 C60 56 56 61 50 61.4 C44 61 40 56 38.5 50 Z" fill="${c}" opacity=".28"/>`;
+      case "mustache": return `
+        <path d="M43.6 57 C45 54.6 48.4 54.6 50 55.8 C51.6 54.6 55 54.6 56.4 57 C55.2 56.6 53.6 56.4 52.6 56.8 C51.6 57.2 48.4 57.2 47.4 56.8 C46.4 56.4 44.8 56.6 43.6 57 Z" fill="${c}"/>`;
+      case "goatee": return `
+        <path d="M44.4 56.8 C46 55 48.6 55.2 50 56 C51.4 55.2 54 55 55.6 56.8 C54.2 56.6 52.6 56.6 50 57 C47.4 56.6 45.8 56.6 44.4 56.8 Z" fill="${c}"/>
+        <path d="M46.6 61 C47.6 66 52.4 66 53.4 61 C52 62 48 62 46.6 61 Z" fill="${c}"/>`;
+    }
     return "";
   }
 
+  // lines that show age: worry lines, crow's feet, smile lines, bags under the eyes
+  function age(kind, S) {
+    const st = `stroke="${S[4]}" fill="none" stroke-linecap="round"`;
+    if (kind === "old") return `
+      <path d="M42.5 35 C46 34 54 34 57.5 35 M44 37.4 C47 36.6 53 36.6 56 37.4" ${st} stroke-width=".55" opacity=".55"/>
+      <path d="M38.8 47.4 l-1.4 -.8 M38.8 48.6 l-1.5 .3 M61.2 47.4 l1.4 -.8 M61.2 48.6 l1.5 .3" ${st} stroke-width=".5" opacity=".7"/>
+      <path d="M42 50.2 C43.4 51 45.4 51 46.6 50.2 M53.4 50.2 C54.6 51 56.6 51 58 50.2" ${st} stroke-width=".5" opacity=".6"/>
+      <path d="M46.4 53.4 C45 55 44.2 56.4 44 58.2 M53.6 53.4 C55 55 55.8 56.4 56 58.2" ${st} stroke-width=".6" opacity=".6"/>`;
+    if (kind === "adult") return `<path d="M46.6 54 C45.4 55.4 44.8 56.4 44.6 57.6 M53.4 54 C54.6 55.4 55.2 56.4 55.4 57.6" ${st} stroke-width=".5" opacity=".4"/>`;
+    return "";
+  }
 
   // ---------- hands and arms: what each bot is holding or doing ----------
   // an arm coming up from the bottom of the picture (a sleeve), ending at the hand
@@ -435,22 +546,33 @@ const Portraits = (() => {
   function svg(bot) {
     const u = `${bot.id}${n++}`;
     const L = Object.assign({
-      bg: ["#8fa3a8", "#6f8489"], skin: "light", hair: ["#4a2e1e", "#76503a"], hairStyle: "swoop",
-      outfit: { type: "hoodie", colors: ["#7c6aa8", "#584a80"] }, eyes: "happy", brows: "relaxed", mouth: "grin",
+      bg: ["#8fa3a8", "#6f8489"], skin: "light", hair: ["#4a2e1e", "#76503a"], hairStyle: "short",
+      outfit: { type: "hoodie", colors: ["#7c6aa8", "#584a80"] }, eyes: "open", brows: "relaxed", mouth: "grin",
+      face: "oval", nose: "line", age: "", scale: [1, 1],
     }, bot.look);
     const S = SKINS[L.skin] || SKINS.light;
     const [o1, o2] = L.outfit.colors;
-    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    const FACE = FACES[L.face] || FACES.oval;
+    const hs = L.hat ? (L.hairStyle === "underLong" ? "underLong" : "under") : L.hairStyle;
+    const eo = { gap: L.eyeGap || 0, dy: L.eyeY || 0, skin: S[1], lashes: L.lashes, iris: L.iris };
+    const [sx, sy] = L.scale;
+    const head = `translate(50 47) scale(${sx} ${sy}) translate(-50 -47)`;
+    // head-and-shoulders close-up (like chess.com bot avatars): the face fills the frame
+    return `<svg viewBox="20 15 60 60" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.bg[0]}"/><stop offset="1" stop-color="${L.bg[1]}"/></linearGradient>
         <linearGradient id="cloth${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${o1}"/><stop offset="1" stop-color="${o2}"/></linearGradient>
         <linearGradient id="skin${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${S[0]}"/><stop offset=".7" stop-color="${S[1]}"/><stop offset="1" stop-color="${S[2]}"/></linearGradient>
         <filter id="soft${u}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter>
         <clipPath id="face${u}"><path d="${FACE}"/></clipPath>
+        <radialGradient id="glow${u}" cx="0.5" cy="0.42" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="vig${u}" cx="0.5" cy="0.5" r="0.75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+        <linearGradient id="jaw${u}" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="${S[4]}" stop-opacity="0"/><stop offset="1" stop-color="${S[4]}" stop-opacity=".35"/></linearGradient>
       </defs>
       <rect width="100" height="100" fill="url(#bg${u})"/>
-      ${L.prop && PROPS[L.prop] ? PROPS[L.prop](L) : ""}
+      <ellipse cx="50" cy="44" rx="34" ry="30" fill="url(#glow${u})"/>
 
+      ${L.hairStyle === "long" && !L.hat ? hairBack("long", L.hair[0]) : ""}
       ${outfit(L.outfit, u)}
 
       <path d="M45 61 C45 66 44.5 69 43.5 72 L56.5 72 C55.5 69 55 66 55 61 Z" fill="${S[3]}"/>
@@ -458,24 +580,34 @@ const Portraits = (() => {
       ${L.outfit.type === "scarf" ? outfit({ ...L.outfit, type: "scarfTop" }, u) : ""}
       ${(L.extras || []).includes("headphones") ? extras(["headphones"], u, L) : ""}
 
-      <ellipse cx="37.2" cy="48" rx="2.4" ry="3.8" fill="${S[5]}"/>
-      <ellipse cx="62.8" cy="48" rx="2.4" ry="3.8" fill="${S[6]}"/>
-      <path d="${FACE}" fill="url(#skin${u})"/>
-      <g clip-path="url(#face${u})">
-        <ellipse cx="42.5" cy="53" rx="3.6" ry="2.3" fill="${S[7]}" opacity=".3" filter="url(#soft${u})"/>
-        <ellipse cx="57.5" cy="53" rx="3.6" ry="2.3" fill="${S[7]}" opacity=".3" filter="url(#soft${u})"/>
+      <g transform="${head}">
+        ${hs !== "long" ? hairBack(hs, L.hair[0]) : ""}
+        <ellipse cx="37.2" cy="48" rx="2.4" ry="3.8" fill="${S[5]}"/>
+        <ellipse cx="62.8" cy="48" rx="2.4" ry="3.8" fill="${S[6]}"/>
+        <path d="${FACE}" fill="url(#skin${u})"/>
+        <g clip-path="url(#face${u})">
+          <ellipse cx="42.5" cy="53" rx="3.6" ry="2.3" fill="${S[7]}" opacity="${L.blush ? 0.5 : 0.3}" filter="url(#soft${u})"/>
+          <ellipse cx="57.5" cy="53" rx="3.6" ry="2.3" fill="${S[7]}" opacity="${L.blush ? 0.5 : 0.3}" filter="url(#soft${u})"/>
+          <rect x="30" y="28" width="40" height="42" fill="url(#jaw${u})"/>
+          <path d="M60 36 C64 44 63 54 57 62" stroke="${S[4]}" stroke-width="4" fill="none" opacity=".22" filter="url(#soft${u})"/>
+          <ellipse cx="44" cy="35" rx="6" ry="3" fill="#fff" opacity="${hs === "bald" || hs === "receding" ? 0.3 : 0.14}" filter="url(#soft${u})"/>
+        </g>
+        ${age(L.age, S)}
+        ${L.beard === "full" || L.beard === "stubble" ? beard(L.beard, L.beardColor || L.hair[0]) : ""}
+        ${hair(hs, L.hair[0], L.hair[1], u)}
+        ${L.hat ? hat(L.hat) : ""}
+        ${brows(L.brows, L.browColor || L.hair[0], eo)}
+        ${eyes(L.eyes, eo)}
+        ${(NOSES[L.nose] || NOSES.line)(S)}
+        ${mouth(L.mouth, { lips: L.lips })}
+        ${L.beard === "mustache" || L.beard === "goatee" ? beard(L.beard, L.beardColor || L.hair[0]) : ""}
+        ${(L.marks || []).map((m) => m === "earrings"
+          ? `<circle cx="37.2" cy="52.6" r="1.1" fill="#f2c94c" stroke="#b8892a" stroke-width=".4"/><circle cx="62.8" cy="52.6" r="1.1" fill="#f2c94c" stroke="#b8892a" stroke-width=".4"/>`
+          : m === "mole" ? `<circle cx="56.6" cy="56" r=".6" fill="${S[4]}"/>`
+          : m === "scar" ? `<path d="M56.4 40.6 L58.4 45" stroke="${S[2]}" stroke-width=".8" stroke-linecap="round" opacity=".8"/>` : "").join("")}
+        ${extras((L.extras || []).filter((x) => x !== "headphones"), u, L)}
       </g>
-      ${beard(L.beard, L.hair[0])}
-
-      ${hair(L.hat ? "under" : L.hairStyle, L.hair[0], L.hair[1])}
-      ${L.hat ? hat(L.hat) : ""}
-
-      ${brows(L.brows, L.hair[0])}
-      ${eyes(L.eyes)}
-      <path d="M50.4 47.5 C50.8 50.5 51.6 52.8 52.2 54 C51.2 54.8 49.6 54.8 48.6 54.2" stroke="${S[4]}" stroke-width=".65" fill="none"/>
-      ${mouth(L.mouth)}
-      ${extras((L.extras || []).filter((x) => x !== "headphones"), u, L)}
-      ${L.hold && HOLD[L.hold] ? HOLD[L.hold](S, L) : ""}
+      <rect width="100" height="100" fill="url(#vig${u})"/>
     </svg>`;
   }
 

@@ -272,3 +272,47 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; ba
 .flyout { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 3px 0 0 var(--gold); border-color: rgba(227, 180, 94, 0.25); }
 .flyout-title strong { font-family: "Cinzel", Georgia, serif; }
 .dialog button[data-gfx], .dialog-done { font-family: "Cinzel", Georgia, serif; }
+
+/* ---------- Chess theme, part 2: pop-out menus and the Graphics dialog ---------- */
+.flyout {
+  --accent: var(--gold) !important;
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.02) 0 25%, transparent 0 50%) 0 0 / 20px 20px,
+    linear-gradient(160deg, #2a2531, #141218 70%);
+  border: 1px solid rgba(227, 180, 94, 0.3);
+}
+.flyout-title small { font-family: "Cinzel", Georgia, serif; }
+.flyout-featured {
+  background: linear-gradient(180deg, #fbe7ae, var(--gold) 55%, #b8822f);
+  border: 1px solid #8a5a1c;
+  box-shadow: 0 3px 0 var(--gold-dark), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.flyout-featured .flyout-text strong { color: #2a1a06; font-family: "Cinzel", Georgia, serif; }
+.flyout-featured .flyout-text small { color: #4a3210; }
+.flyout-featured .feat-arrow, .flyout-featured .feat-icon { color: #2a1a06; }
+.flyout-featured .feat-icon { background: rgba(255, 255, 255, 0.35); }
+.flyout-item:hover {
+  background:
+    repeating-conic-gradient(rgba(227, 180, 94, 0.07) 0 25%, transparent 0 50%) 0 0 / 10px 10px,
+    rgba(227, 180, 94, 0.06);
+  border-color: rgba(227, 180, 94, 0.3);
+}
+.flyout-text strong { font-family: "Cinzel", Georgia, serif; }
+.item-icon { border: 1px solid rgba(227, 180, 94, 0.3); }
+.toast { background: linear-gradient(180deg, #2a2531, #141218); border: 1px solid rgba(227, 180, 94, 0.45); border-left: 4px solid var(--gold); font-family: "Cinzel", Georgia, serif; }
+.dialog {
+  background: linear-gradient(180deg, #2a2531, #141218);
+  border: 1px solid rgba(227, 180, 94, 0.55);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 4px rgba(10, 8, 14, 0.6), inset 0 0 0 5px rgba(227, 180, 94, 0.25);
+}
+.dialog h2 { font-family: "Cinzel", Georgia, serif; color: var(--gold); text-align: center; }
+.gfx-options button { background: rgba(10, 8, 14, 0.5); border: 1px solid rgba(227, 180, 94, 0.25); }
+.gfx-options button:hover { background: rgba(227, 180, 94, 0.08); }
+.gfx-options button.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(227, 180, 94, 0.3); }
+.gfx-options strong { font-family: "Cinzel", Georgia, serif; }
+.dialog-done {
+  color: #2a1a06; font-weight: 800;
+  background: linear-gradient(180deg, #fbe7ae, var(--gold) 55%, #b8822f);
+  border: 1px solid #8a5a1c; box-shadow: 0 3px 0 var(--gold-dark), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.dialog-done:hover { background: linear-gradient(180deg, #fff2c8, #f0c46e 55%, #c99238); }

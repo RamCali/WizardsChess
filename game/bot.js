@@ -9,7 +9,10 @@ const BOTS = [
     group: "Beginner",
     rating: 200,
     // a beginner wizard: comfy hoodie with a star pin, a spellbook he mostly reads for the pictures
-    look: { hold: "spellbook", outfit: { type: "hoodie", colors: ["#7c6aa8", "#584a80"], pin: true } },
+    // a 10-year-old beginner: round face, bowl cut, big excited eyes, gap-toothed grin
+    look: { bg: ["#a99ad6", "#7e6fb0"], skin: "light", hair: ["#6a4024", "#8a5a36"], hairStyle: "bowl",
+      outfit: { type: "hoodie", colors: ["#7c6aa8", "#584a80"], pin: true },
+      face: "round", scale: [1.04, 0.96], eyes: "big", brows: "raised", mouth: "gap", nose: "button", blush: true },
     // How a ~200 player plays: knows the first move or two of an opening, loves bringing
     // the queen out early, often moves without checking what you can do back (hangs
     // pieces), regularly misses your free pieces, and sometimes plays a random move.
@@ -147,73 +150,75 @@ const MAIN_BOOK = [
 // strength: depth, mistakes, careless, carelessFuzz, missCapture, randomMove, hangPiece, seeMate, bookMoves, deep (look at trades to the end)
 [
   ["milo", "Milo", "Beginner", 200,
-    { // the little brother: cap, team jersey, freckles, big laugh, a football
+    { // the cheeky little brother: backwards cap, freckles, a wink and his tongue out
       bg: ["#9fd0ec", "#79b2d6"], skin: "tan", hair: ["#3a2516", "#5a3a24"], hat: { type: "cap", color: "#e0503a" },
       outfit: { type: "tee", colors: ["#f2c230", "#d9a51a"], number: "7", accent: "#e0503a" },
-      eyes: "wide", brows: "raised", mouth: "laugh", extras: ["freckles"], hold: "ball" },
+      face: "oval", scale: [1.02, 0.98], eyes: "wink", brows: "oneUp", mouth: "tongue", nose: "button", blush: true, extras: ["freckles"] },
     ["Hey! I've played a few games with my brother. He always wins, though.", "Hi! I know how all the pieces move now. Even the horsey!"],
     [2, 180, 0.62, 400, 0.58, 0.19, 0.2, 0.38, 2, false]],
   ["toby", "Toby", "Beginner", 300,
-    { // the skater who's getting better every week: beanie, chill smile, skateboard
-      bg: ["#b8d4a8", "#93b383"], skin: "light", hair: ["#b5793a", "#d39a58"], hat: { type: "beanie", color: "#3f7a5a", pom: "#f2efe6" },
+    { // the laid-back skater: long face, shaggy ginger hair under a beanie, sleepy eyes, half smile
+      bg: ["#b8d4a8", "#93b383"], skin: "light", hair: ["#b5652a", "#d98a48"], hairStyle: "underLong", hat: { type: "beanie", color: "#3f7a5a", pom: "#f2efe6" },
       outfit: { type: "tee", colors: ["#3a3f4a", "#2a2e36"], stripe: true, accent: "#e0603a" },
-      eyes: "happy", mouth: "grin", hold: "skateboard" },
+      face: "long", scale: [0.95, 1.05], eyes: "sleepy", brows: "thin", mouth: "smirk", nose: "long" },
     ["Hi there! I'm getting better every week. Want to see?", "Hello! I've started thinking before I move. Mostly."],
     [2, 150, 0.5, 350, 0.45, 0.13, 0.15, 0.5, 3, false]],
   ["nico", "Nico", "Beginner", 300,
-    { // daily puzzle solver: headphones around his neck, curly hair, puzzle pieces
-      bg: ["#c9b8e8", "#a796c9"], skin: "brown", hair: ["#1c130e", "#3a2a20"], hairStyle: "curly",
+    { // the puzzle girl: curly puffs, headphones on, eyes shut, vibing to music
+      bg: ["#c9b8e8", "#a796c9"], skin: "brown", hair: ["#1c130e", "#3a2a20"], hairStyle: "puffs",
       outfit: { type: "hoodie", colors: ["#2f6fa8", "#225585"] }, accent: "#f2cf6a",
-      eyes: "happy", mouth: "grin", extras: ["headphonesOn"], hold: "puzzle" },
+      face: "heart", scale: [0.97, 1], eyes: "happy", lashes: true, brows: "thin", mouth: "grin", lips: "#8a3a3e", nose: "button",
+      blush: true, marks: ["earrings"], extras: ["headphonesOn"] },
     ["Hey! I don't hang my pieces as much anymore. Let's see if you can catch one.", "Hi! I've been doing puzzles every day."],
     [2, 150, 0.5, 350, 0.45, 0.13, 0.15, 0.5, 3, false]],
   ["felix", "Felix", "Beginner", 400,
-    { // the opening bookworm: round glasses, sweater over a collar, stack of books
-      bg: ["#e8d6b0", "#cbb68e"], skin: "light", hair: ["#7a4426", "#9c5e38"], hairStyle: "short",
+    { // the nervous bookworm: long face, neat side parting, round glasses, worried brows
+      bg: ["#e8d6b0", "#cbb68e"], skin: "light", hair: ["#7a4426", "#9c5e38"], hairStyle: "sidepart",
       outfit: { type: "sweater", colors: ["#a83f4a", "#862f38"] },
-      eyes: "open", brows: "raised", mouth: "calm", extras: ["glasses"], hold: "book" },
+      face: "long", scale: [0.93, 1.06], eyes: "wide", brows: "worried", mouth: "flat", nose: "long", age: "adult", extras: ["glasses"] },
     ["Hi! I know a few openings now. Let's have a good game.", "Hey there. I'm finally checking for captures every move."],
     [2, 120, 0.38, 300, 0.32, 0.08, 0.09, 0.65, 4, false]],
   ["ravi", "Ravi", "Beginner", 400,
-    { // weekend chess-club regular: cozy scarf, warm laugh, a coffee
+    { // the jolly coffee lover: round cheerful face, big moustache, laughing
       bg: ["#e8b8a0", "#c99680"], skin: "brown", hair: ["#15100c", "#2e221a"], hairStyle: "swoop",
       outfit: { type: "scarf", colors: ["#5a6b7a", "#45535f"], accent: "#e0a030" },
-      eyes: "happy", mouth: "grin", beard: "stubble", hold: "coffee" },
+      face: "round", scale: [1.08, 0.97], eyes: "happy", brows: "raised", mouth: "laugh", nose: "wide", beard: "mustache", age: "adult", blush: true },
     ["Hello! I play at the chess club on weekends. Ready?", "Hey! Let's play a nice long game."],
     [2, 120, 0.38, 300, 0.32, 0.08, 0.09, 0.65, 4, false]],
   ["omar", "Omar", "Intermediate", 500,
-    { // calm endgame student: full beard, gentle smile, an hourglass (slow, careful games)
-      bg: ["#a8c8c0", "#86a69e"], skin: "tan", hair: ["#1a120c", "#33241a"], hairStyle: "short",
+    { // the calm, patient one: bald head, big full beard, bushy brows, kind steady eyes
+      bg: ["#a8c8c0", "#86a69e"], skin: "tan", hair: ["#1a120c", "#33241a"], hairStyle: "bald",
       outfit: { type: "sweater", colors: ["#3d5a4a", "#2a4234"] },
-      eyes: "open", mouth: "calm", beard: "full", hold: "hourglass" },
+      face: "square", scale: [1.05, 1], eyes: "open", brows: "bushy", mouth: "calm", nose: "hooked", beard: "full", age: "adult" },
     ["Hi! I've been studying endgames lately. Be careful with your pawns.", "Hey. I like slow, careful games. Let's go."],
     [2, 90, 0.28, 250, 0.22, 0.05, 0.05, 0.8, 5, false]],
   ["jonah", "Jonah", "Intermediate", 500,
-    { // tournament winner: medal on his chest, proud smile, a trophy
+    { // the confident champion: square jaw, slicked hair, glancing sideways with a smirk, medal on
       bg: ["#9fb6dc", "#7c93ba"], skin: "light", hair: ["#2c2c30", "#55555c"], hairStyle: "slick",
       outfit: { type: "polo", colors: ["#f2efe6", "#d8d4c8"] },
-      eyes: "open", mouth: "grin", extras: ["medal"], hold: "trophy" },
+      face: "square", scale: [1.03, 1.02], eyes: "side", brows: "focused", mouth: "smirk", nose: "line", extras: ["medal"] },
     ["Hey! I just won my school's chess tournament. This should be fun.", "Hi! I'll try to keep it friendly. No promises."],
     [2, 90, 0.28, 250, 0.22, 0.05, 0.05, 0.8, 5, false]],
   ["leo", "Leo", "Intermediate", 600,
-    { // loves sharp, exciting games: spiky hair, leather jacket, raised brow, lightning
-      bg: ["#3d3f5a", "#2a2b40"], skin: "deep", hair: ["#0f0b09", "#3a2c22"], hairStyle: "spiky",
+    { // the fiery competitor: mohawk, fierce eyes, angry brows, teeth gritted, a scar
+      bg: ["#3d3f5a", "#2a2b40"], skin: "deep", hair: ["#0f0b09", "#3a2c22"], hairStyle: "mohawk",
       outfit: { type: "jacket", colors: ["#2b2b30", "#1c1c20"], accent: "#c83a3a" },
-      eyes: "open", brows: "raised", mouth: "grin", prop: "bolts", hold: "thumbs" },
+      face: "oval", scale: [1, 1.02], eyes: "fierce", brows: "angry", mouth: "teeth", nose: "wide", marks: ["scar"] },
     ["Hi there. I've been playing since I was six. Show me something good.", "Hey! I love sharp positions. Let's make it exciting."],
     [2, 70, 0.2, 200, 0.14, 0.03, 0.03, 0.9, 6, true]],
   ["sami", "Sami", "Intermediate", 600,
-    { // the club coach: coach polo with a whistle, friendly glasses, clipboard
-      bg: ["#b8dcc0", "#93bb9c"], skin: "tan", hair: ["#3b2416", "#5e3b26"], hairStyle: "buzz",
+    { // the coach: ponytail, square glasses, confident lipstick smile
+      bg: ["#b8dcc0", "#93bb9c"], skin: "tan", hair: ["#4a2618", "#7a4630"], hairStyle: "ponytail",
       outfit: { type: "polo", colors: ["#2f4f7a", "#1f3759"], whistle: true },
-      eyes: "open", mouth: "grin", beard: "stubble", extras: ["squareGlasses"], hold: "clipboard" },
+      face: "heart", scale: [0.96, 1.01], eyes: "open", lashes: true, brows: "thin", mouth: "lips", lips: "#b0485a", nose: "button",
+      marks: ["mole"], extras: ["squareGlasses"] },
     ["Hello! I help the younger kids at my club. Let's see how you play.", "Hi! I'll play my best. You should too."],
     [2, 70, 0.2, 200, 0.14, 0.03, 0.03, 0.9, 6, true]],
   ["dorian", "Dorian", "Intermediate", 700,
-    { // the serious master: sharp suit and tie, silver hair, confident smirk, a crown
-      bg: ["#4a3f5c", "#2e2740"], skin: "light", hair: ["#cfc6b8", "#f2ebe0"], hairStyle: "slick",
+    { // the old grandmaster: white hair at the sides, bald on top, wrinkles, bushy white brows, goatee, knowing smirk
+      bg: ["#4a3f5c", "#2e2740"], skin: "light", hair: ["#cfc6b8", "#f2ebe0"], hairStyle: "receding", beardColor: "#e4ddd0", browColor: "#d8d0c4",
       outfit: { type: "suit", colors: ["#26262e", "#18181e"], accent: "#7a2f3a" },
-      eyes: "narrow", brows: "focused", mouth: "smirk", beard: "stubble", hold: "king" },
+      face: "long", scale: [0.97, 1.05], eyes: "narrow", brows: "bushy", mouth: "smirk", nose: "hooked", beard: "goatee", age: "old" },
     ["Good to meet you. I play carefully, so make every move count.", "Hello. Let's have a serious game."],
     [2, 50, 0.12, 150, 0.08, 0.015, 0.015, 0.97, 7, true]],
 ].forEach(([id, name, group, rating, look, hello, st]) => {
