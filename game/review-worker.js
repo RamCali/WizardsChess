@@ -6,7 +6,7 @@ onmessage = (e) => {
   let result = null;
   try {
     if (type === "prep") { BotBrain.prepare(fen); return; }
-    result = type === "hint" ? BotBrain.bestMove(fen) : BotBrain.classify(fen, move, ply);
+    result = type === "hint" ? BotBrain.bestMove(fen) : type === "eval" ? BotBrain.evaluatePos(fen) : BotBrain.classify(fen, move, ply);
   } catch (err) { result = null; }
   postMessage({ id, kind: result });
 };

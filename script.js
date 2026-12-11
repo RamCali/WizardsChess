@@ -116,7 +116,7 @@ function markGraphics() {
 function openGraphics() { markGraphics(); gfxDialog.classList.remove("hidden"); }
 gfxDialog.addEventListener("click", (e) => {
   const b = e.target.closest("[data-gfx]");
-  if (b) { localStorage.setItem("wc.graphics", b.dataset.gfx); markGraphics(); return; }
+  if (b) { localStorage.setItem("wc.graphics", b.dataset.gfx); markGraphics(); window.wcTitleScene?.refresh(); return; }
   if (e.target === gfxDialog || e.target.id === "gfx-done") gfxDialog.classList.add("hidden");
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") gfxDialog.classList.add("hidden"); });

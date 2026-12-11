@@ -1,5 +1,5 @@
 // Wizards Chess — bots.
-// Only one bot for now. More bots = more entries in BOTS with different depth/mistakes.
+// Archie is written out in full; the stronger bots below him are built from a short table.
 
 const BOTS = [
   {
@@ -8,6 +8,8 @@ const BOTS = [
     title: "Apprentice Wizard",
     group: "Beginner",
     rating: 200,
+    // a beginner wizard: comfy hoodie with a star pin, a spellbook he mostly reads for the pictures
+    look: { hold: "spellbook", outfit: { type: "hoodie", colors: ["#7c6aa8", "#584a80"], pin: true } },
     // How a ~200 player plays: knows the first move or two of an opening, loves bringing
     // the queen out early, often moves without checking what you can do back (hangs
     // pieces), regularly misses your free pieces, and sometimes plays a random move.
@@ -105,6 +107,125 @@ const BOTS = [
   },
 ];
 
+// Chat lines any bot can use when it doesn't have its own for a topic.
+const DEFAULT_LINES = {
+  start: ["Good luck, have fun!", "Let's play!", "Ready when you are."],
+  opening: ["Let's see what you've got.", "Nice and calm so far.", "I like where this is going."],
+  queenOut: ["The queen joins the party early today."],
+  capture: ["I'll take that {piece}, thanks!", "Your {piece} is mine now.", "Gotcha!"],
+  lost: ["Hey, I liked that {piece}!", "Oof, there goes my {piece}.", "Nice catch."],
+  lostBig: ["My queen?! That hurts.", "Okay, that one stings."],
+  trade: ["Fair trade.", "One for one. Fine by me."],
+  check: ["Check!", "Watch your king!", "Check. Your move."],
+  checked: ["Whoa, check!", "Okay, okay, king's moving.", "Didn't see that one."],
+  castle: ["King's safe in the corner now.", "Castled. Time to get going."],
+  youCastle: ["Good idea, castling.", "Tucking the king away, smart."],
+  promote: ["New {piece} for me!", "My pawn made it! Hello, {piece}."],
+  youPromote: ["A new {piece}? Uh oh.", "That pawn went all the way. Nice."],
+  ahead: ["Feeling good about this one.", "Things are going my way."],
+  behind: ["Hmm, I need a plan.", "You're playing well today.", "Not over yet!"],
+  quiet: ["Hmm...", "Interesting.", "Let me think.", "Nice move.", "Your turn."],
+  undo: ["Sure, take it back.", "Do-over? Okay.", "Try again!"],
+  win: ["Checkmate! Good game!", "Got you this time. Good game!"],
+  lose: ["Well played! Good game.", "You got me. Nice one!"],
+  draw: ["A draw. Good fight!", "Nobody wins, nobody loses."],
+  resign: ["Good game! Rematch?", "You resigned? Good game anyway!"],
+  timeWin: ["Your clock ran out! Good game."],
+  timeLose: ["Out of time! You win that one."],
+};
+
+// A solid opening book for the stronger bots.
+const MAIN_BOOK = [
+  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6", "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
+  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3", "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4", "e4 e6 d4 d5 Nc3 Nf6",
+  "e4 c6 d4 d5 Nc3 dxe4 Nxe4", "d4 d5 c4 e6 Nc3 Nf6 Bg5", "d4 d5 c4 c6 Nf3 Nf6 Nc3",
+  "d4 Nf6 c4 e6 Nc3 Bb4", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6", "c4 e5 Nc3 Nf6 g3", "Nf3 d5 g3 Nf6 Bg2",
+];
+
+// Ratings climb slowly, in pairs of the same rating. Stronger bots come later.
+// [id, name, group, rating, look, hello lines, strength]
+// strength: depth, mistakes, careless, carelessFuzz, missCapture, randomMove, hangPiece, seeMate, bookMoves, deep (look at trades to the end)
+[
+  ["milo", "Milo", "Beginner", 200,
+    { // the little brother: cap, team jersey, freckles, big laugh, a football
+      bg: ["#9fd0ec", "#79b2d6"], skin: "tan", hair: ["#3a2516", "#5a3a24"], hat: { type: "cap", color: "#e0503a" },
+      outfit: { type: "tee", colors: ["#f2c230", "#d9a51a"], number: "7", accent: "#e0503a" },
+      eyes: "wide", brows: "raised", mouth: "laugh", extras: ["freckles"], hold: "ball" },
+    ["Hey! I've played a few games with my brother. He always wins, though.", "Hi! I know how all the pieces move now. Even the horsey!"],
+    [2, 180, 0.62, 400, 0.58, 0.19, 0.2, 0.38, 2, false]],
+  ["toby", "Toby", "Beginner", 300,
+    { // the skater who's getting better every week: beanie, chill smile, skateboard
+      bg: ["#b8d4a8", "#93b383"], skin: "light", hair: ["#b5793a", "#d39a58"], hat: { type: "beanie", color: "#3f7a5a", pom: "#f2efe6" },
+      outfit: { type: "tee", colors: ["#3a3f4a", "#2a2e36"], stripe: true, accent: "#e0603a" },
+      eyes: "happy", mouth: "grin", hold: "skateboard" },
+    ["Hi there! I'm getting better every week. Want to see?", "Hello! I've started thinking before I move. Mostly."],
+    [2, 150, 0.5, 350, 0.45, 0.13, 0.15, 0.5, 3, false]],
+  ["nico", "Nico", "Beginner", 300,
+    { // daily puzzle solver: headphones around his neck, curly hair, puzzle pieces
+      bg: ["#c9b8e8", "#a796c9"], skin: "brown", hair: ["#1c130e", "#3a2a20"], hairStyle: "curly",
+      outfit: { type: "hoodie", colors: ["#2f6fa8", "#225585"] }, accent: "#f2cf6a",
+      eyes: "happy", mouth: "grin", extras: ["headphonesOn"], hold: "puzzle" },
+    ["Hey! I don't hang my pieces as much anymore. Let's see if you can catch one.", "Hi! I've been doing puzzles every day."],
+    [2, 150, 0.5, 350, 0.45, 0.13, 0.15, 0.5, 3, false]],
+  ["felix", "Felix", "Beginner", 400,
+    { // the opening bookworm: round glasses, sweater over a collar, stack of books
+      bg: ["#e8d6b0", "#cbb68e"], skin: "light", hair: ["#7a4426", "#9c5e38"], hairStyle: "short",
+      outfit: { type: "sweater", colors: ["#a83f4a", "#862f38"] },
+      eyes: "open", brows: "raised", mouth: "calm", extras: ["glasses"], hold: "book" },
+    ["Hi! I know a few openings now. Let's have a good game.", "Hey there. I'm finally checking for captures every move."],
+    [2, 120, 0.38, 300, 0.32, 0.08, 0.09, 0.65, 4, false]],
+  ["ravi", "Ravi", "Beginner", 400,
+    { // weekend chess-club regular: cozy scarf, warm laugh, a coffee
+      bg: ["#e8b8a0", "#c99680"], skin: "brown", hair: ["#15100c", "#2e221a"], hairStyle: "swoop",
+      outfit: { type: "scarf", colors: ["#5a6b7a", "#45535f"], accent: "#e0a030" },
+      eyes: "happy", mouth: "grin", beard: "stubble", hold: "coffee" },
+    ["Hello! I play at the chess club on weekends. Ready?", "Hey! Let's play a nice long game."],
+    [2, 120, 0.38, 300, 0.32, 0.08, 0.09, 0.65, 4, false]],
+  ["omar", "Omar", "Intermediate", 500,
+    { // calm endgame student: full beard, gentle smile, an hourglass (slow, careful games)
+      bg: ["#a8c8c0", "#86a69e"], skin: "tan", hair: ["#1a120c", "#33241a"], hairStyle: "short",
+      outfit: { type: "sweater", colors: ["#3d5a4a", "#2a4234"] },
+      eyes: "open", mouth: "calm", beard: "full", hold: "hourglass" },
+    ["Hi! I've been studying endgames lately. Be careful with your pawns.", "Hey. I like slow, careful games. Let's go."],
+    [2, 90, 0.28, 250, 0.22, 0.05, 0.05, 0.8, 5, false]],
+  ["jonah", "Jonah", "Intermediate", 500,
+    { // tournament winner: medal on his chest, proud smile, a trophy
+      bg: ["#9fb6dc", "#7c93ba"], skin: "light", hair: ["#2c2c30", "#55555c"], hairStyle: "slick",
+      outfit: { type: "polo", colors: ["#f2efe6", "#d8d4c8"] },
+      eyes: "open", mouth: "grin", extras: ["medal"], hold: "trophy" },
+    ["Hey! I just won my school's chess tournament. This should be fun.", "Hi! I'll try to keep it friendly. No promises."],
+    [2, 90, 0.28, 250, 0.22, 0.05, 0.05, 0.8, 5, false]],
+  ["leo", "Leo", "Intermediate", 600,
+    { // loves sharp, exciting games: spiky hair, leather jacket, raised brow, lightning
+      bg: ["#3d3f5a", "#2a2b40"], skin: "deep", hair: ["#0f0b09", "#3a2c22"], hairStyle: "spiky",
+      outfit: { type: "jacket", colors: ["#2b2b30", "#1c1c20"], accent: "#c83a3a" },
+      eyes: "open", brows: "raised", mouth: "grin", prop: "bolts", hold: "thumbs" },
+    ["Hi there. I've been playing since I was six. Show me something good.", "Hey! I love sharp positions. Let's make it exciting."],
+    [2, 70, 0.2, 200, 0.14, 0.03, 0.03, 0.9, 6, true]],
+  ["sami", "Sami", "Intermediate", 600,
+    { // the club coach: coach polo with a whistle, friendly glasses, clipboard
+      bg: ["#b8dcc0", "#93bb9c"], skin: "tan", hair: ["#3b2416", "#5e3b26"], hairStyle: "buzz",
+      outfit: { type: "polo", colors: ["#2f4f7a", "#1f3759"], whistle: true },
+      eyes: "open", mouth: "grin", beard: "stubble", extras: ["squareGlasses"], hold: "clipboard" },
+    ["Hello! I help the younger kids at my club. Let's see how you play.", "Hi! I'll play my best. You should too."],
+    [2, 70, 0.2, 200, 0.14, 0.03, 0.03, 0.9, 6, true]],
+  ["dorian", "Dorian", "Intermediate", 700,
+    { // the serious master: sharp suit and tie, silver hair, confident smirk, a crown
+      bg: ["#4a3f5c", "#2e2740"], skin: "light", hair: ["#cfc6b8", "#f2ebe0"], hairStyle: "slick",
+      outfit: { type: "suit", colors: ["#26262e", "#18181e"], accent: "#7a2f3a" },
+      eyes: "narrow", brows: "focused", mouth: "smirk", beard: "stubble", hold: "king" },
+    ["Good to meet you. I play carefully, so make every move count.", "Hello. Let's have a serious game."],
+    [2, 50, 0.12, 150, 0.08, 0.015, 0.015, 0.97, 7, true]],
+].forEach(([id, name, group, rating, look, hello, st]) => {
+  const [depth, mistakes, careless, carelessFuzz, missCapture, randomMove, hangPiece, seeMate, bookMoves, deep] = st;
+  BOTS.push({
+    id, name, group, rating, look,
+    depth, mistakes, careless, carelessFuzz, missCapture, randomMove, hangPiece, seeMate, bookMoves, deep,
+    book: MAIN_BOOK,
+    lines: { hello },
+  });
+});
+
 const BotBrain = (() => {
   const VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 
@@ -166,18 +287,19 @@ const BotBrain = (() => {
   }
 
   // Negamax with alpha-beta: score from the side-to-move's point of view.
-  function search(chess, depth, alpha, beta, ply) {
+  function search(chess, depth, alpha, beta, ply, deep = false) {
     const moves = chess.moves({ verbose: true });
     if (moves.length === 0) return chess.in_check() ? -MATE + ply : 0;
     if (chess.insufficient_material() || chess.in_threefold_repetition()) return 0;
     if (depth === 0) {
+      if (deep) return quiesce(chess, alpha, beta, 1); // finish the trades before judging
       const s = evaluate(chess);
       return chess.turn() === "w" ? s : -s;
     }
     let best = -Infinity;
     for (const m of orderMoves(moves)) {
       chess.move(m);
-      const v = -search(chess, depth - 1, -beta, -alpha, ply + 1);
+      const v = -search(chess, depth - 1, -beta, -alpha, ply + 1, deep);
       chess.undo();
       if (v > best) best = v;
       if (v > alpha) alpha = v;
@@ -246,11 +368,14 @@ const BotBrain = (() => {
     const depth = careless ? 1 : bot.depth;
     const fuzz = careless ? bot.carelessFuzz : bot.mistakes;
     let best = null, bestScore = -Infinity;
+    const deep = !careless && !!bot.deep;
     for (const m of moves) {
       chess.move(m);
       // mate in one is always spotted
       if (seesMate && chess.in_checkmate()) { chess.undo(); return m; }
-      let v = -search(chess, depth - 1, -Infinity, Infinity, 1);
+      // a move that can't beat the best one even with maximum fuzz doesn't need an exact score
+      const floor = bestScore === -Infinity ? -Infinity : bestScore - 2 * fuzz;
+      let v = -search(chess, depth - 1, -Infinity, -floor, 1, deep);
       chess.undo();
       if (Math.abs(v) < MATE / 2) v += (Math.random() - 0.5) * 2 * fuzz;
       if (v > bestScore) { bestScore = v; best = m; }
@@ -389,5 +514,14 @@ const BotBrain = (() => {
     return list.length ? { from: list[0].move.from, to: list[0].move.to } : null;
   }
 
-  return { pickMove, classify, bestMove, prepare };
+  // How good the position is for White, in centipawns (for the evaluation bar).
+  function evaluatePos(fen) {
+    const chess = new Chess(fen);
+    if (chess.in_checkmate()) return chess.turn() === "w" ? -MATE : MATE;
+    if (chess.game_over()) return 0;
+    const v = reviewSearch(chess, 2, -Infinity, Infinity, 0);
+    return chess.turn() === "w" ? v : -v;
+  }
+
+  return { pickMove, classify, bestMove, prepare, evaluatePos };
 })();

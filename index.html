@@ -6,7 +6,7 @@
   <title>Wizards Chess</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -19,8 +19,11 @@
     <div class="photo" aria-hidden="true"></div>
 
     <div class="title-block">
-      <h1 class="title">Wizards Chess</h1>
-      <p class="subtitle">Command the stone army. Every move is your spell.</p>
+      <h1 class="title">
+        <span class="t-big">Wizards</span>
+        <span class="t-rule" aria-hidden="true"><i></i><b>&#10022;</b><i></i></span>
+        <span class="t-small">Chess</span>
+      </h1>
     </div>
   </main>
 
@@ -73,6 +76,11 @@
   </div>
 
   <script src="art.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="vendor/chess.js"></script>
+  <script src="game/board3d.js"></script>
+  <script src="title3d.js"></script>
   <script src="submenus.js"></script>
   <script src="script.js"></script>
 </body>

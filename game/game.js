@@ -5,72 +5,8 @@
   const $ = (s) => document.querySelector(s);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // ---------- Bot portrait: a laid-back guy in a comfy hoodie, plain background ----------
-  let avatarN = 0; // every copy gets its own ids (hidden copies would break shared ids)
-  function avatarSVG(bot) {
-    const u = `${bot.id}${avatarN++}`;
-    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="bg${u}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#8fa3a8"/><stop offset="1" stop-color="#6f8489"/>
-        </linearGradient>
-        <linearGradient id="hood${u}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#7c6aa8"/><stop offset="1" stop-color="#584a80"/>
-        </linearGradient>
-        <linearGradient id="skin${u}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#f3caa6"/><stop offset=".7" stop-color="#e3b08c"/><stop offset="1" stop-color="#c8916e"/>
-        </linearGradient>
-        <filter id="soft${u}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter>
-        <clipPath id="face${u}"><path d="M37 40 C37 28 63 28 63 40 C63.5 50 62 57 58 62 C54.5 66 45.5 66 42 62 C38 57 36.5 50 37 40 Z"/></clipPath>
-      </defs>
-
-      <!-- plain background -->
-      <rect width="100" height="100" fill="url(#bg${u})"/>
-
-      <!-- comfy hoodie: hood down behind the neck, drawstrings -->
-      <path d="M8 100 C10 82 24 72 40 70 L60 70 C76 72 90 82 92 100 Z" fill="url(#hood${u})"/>
-      <path d="M33 74 C36 64 64 64 67 74 C62 70.5 38 70.5 33 74 Z" fill="#4a3d6e"/>
-      <path d="M40 70 C44 76 56 76 60 70" fill="#3d3260"/>
-      <path d="M45.5 75 L45 88 M54.5 75 L55 86" stroke="#ece6f6" stroke-width="1.1" stroke-linecap="round"/>
-      <circle cx="45" cy="88.5" r="1" fill="#ece6f6"/><circle cx="55" cy="86.5" r="1" fill="#ece6f6"/>
-      <path d="M22 100 C23 90 26 84 30 80 M78 100 C77 90 74 84 70 80" stroke="#463a66" stroke-width="1.2" fill="none" opacity=".7"/>
-      <!-- tiny star pin, the only wizard thing -->
-      <path d="M70 84 l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#f2cf6a"/>
-
-      <!-- neck -->
-      <path d="M45 61 C45 66 44.5 69 43.5 72 L56.5 72 C55.5 69 55 66 55 61 Z" fill="#dba684"/>
-      <path d="M45 62 C48 65.5 52 65.5 55 62 L55 66 L45 66 Z" fill="#b07a5a" opacity=".55" filter="url(#soft${u})"/>
-
-      <!-- ears -->
-      <ellipse cx="37.2" cy="48" rx="2.4" ry="3.8" fill="#e8b48f"/>
-      <ellipse cx="62.8" cy="48" rx="2.4" ry="3.8" fill="#d39c79"/>
-
-      <!-- face -->
-      <path d="M37 40 C37 28 63 28 63 40 C63.5 50 62 57 58 62 C54.5 66 45.5 66 42 62 C38 57 36.5 50 37 40 Z" fill="url(#skin${u})"/>
-      <g clip-path="url(#face${u})">
-        <ellipse cx="42.5" cy="53" rx="3.6" ry="2.3" fill="#f0a28e" opacity=".3" filter="url(#soft${u})"/>
-        <ellipse cx="57.5" cy="53" rx="3.6" ry="2.3" fill="#e8988a" opacity=".3" filter="url(#soft${u})"/>
-      </g>
-
-      <!-- messy, swoopy hair -->
-      <path d="M35 43 C33 30 40 21 51 21 C61 21 67 28 65 41 C64 36 62 33 59 32 C56 34 50 34.5 45 33 C46.5 35 46.5 37 45.5 38.5 C42 36.5 40.5 35.5 39 35 C37 37 36 40 35 43 Z" fill="#4a2e1e"/>
-      <path d="M39 27 C44 23 52 22 58 24.5 M42 31 C47 28 55 28 60 30 M50 21.5 C53 19 57 19 59.5 21" stroke="#76503a" stroke-width=".8" fill="none" opacity=".85"/>
-      <path d="M57 22 C60 19.5 63.5 20.5 64.5 23 C62.5 22.5 60.5 22.8 59 24 Z" fill="#3e2618"/>
-
-      <!-- relaxed brows (one a bit raised) -->
-      <path d="M40.8 43.4 C42.8 42.4 45.4 42.4 47 43.2" stroke="#4a2e1e" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M53 42.6 C55 41.6 57.4 41.8 59.2 42.8" stroke="#4a2e1e" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <!-- happy, relaxed eyes (soft upside-down curves) -->
-      <path d="M41.6 47.4 C43 45.8 45.6 45.8 47 47.4" stroke="#2a1a14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M53 47.4 C54.4 45.8 57 45.8 58.4 47.4" stroke="#2a1a14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M41.8 48.6 C43 49.2 45.4 49.2 46.6 48.6 M53.4 48.6 C54.6 49.2 57 49.2 58.2 48.6" stroke="#c08a6e" stroke-width=".5" fill="none" opacity=".8"/>
-      <!-- nose -->
-      <path d="M50.4 47.5 C50.8 50.5 51.6 52.8 52.2 54 C51.2 54.8 49.6 54.8 48.6 54.2" stroke="#b07a5a" stroke-width=".65" fill="none"/>
-      <!-- big easy smile -->
-      <path d="M43.8 57.4 C46 61.6 54 61.6 56.4 57.2 C53 58.6 47 58.6 43.8 57.4 Z" fill="#fff" stroke="#7a3a2c" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M43.4 57.2 C43 56.8 42.8 56.4 42.8 56 M56.8 57 C57.2 56.6 57.4 56.2 57.4 55.8" stroke="#7a3a2c" stroke-width=".7" fill="none" stroke-linecap="round"/>
-    </svg>`;
-  }
+  // ---------- Bot portrait (drawn in portraits.js) ----------
+  const avatarSVG = (b) => Portraits.svg(b);
 
   let moveTags = [];   // rating per ply (only your moves get one)
   let lastLine = {};   // last line used per topic, so it doesn't repeat itself
@@ -81,6 +17,7 @@
   // ---------- State ----------
   const board = new Board3D($("#stage"));
   board.setGraphics(localStorage.getItem("wc.graphics") || "simple"); // chosen in Settings on the title screen
+  board.setPieceStyle("figures");   // stone statue armies
   let chess = new Chess();
   let bot = BOTS[0];
   let colorChoice = "w";
@@ -207,6 +144,11 @@
     you = rematch && switchSides ? (you === "w" ? "b" : "w")
       : colorChoice === "r" ? (Math.random() < 0.5 ? "w" : "b") : colorChoice;
     selected = null; legal = [];
+    viewPly = null; $("#history-note").classList.add("hidden");
+    $("#eval-bar").classList.remove("hidden");
+    $("#topview-btn").classList.remove("hidden");
+    $("#eval-bar").classList.toggle("flip", you === "b");
+    setEval(0);
     board.setPosition(chess);
     board.setLastMove(null);
     board.setCheck(null);
@@ -245,6 +187,7 @@
 
   // ---------- Clicking the board ----------
   board.isClickable = (sq) => {
+    if (viewPly !== null) return true; // a click goes back to the game
     if (over || busy || chess.turn() !== you) return false;
     const p = chess.get(sq);
     return (p && p.color === you) || legal.some((m) => m.to === sq);
@@ -252,7 +195,7 @@
 
   // drag & drop
   board.canDrag = (sq) => {
-    if (over || busy || chess.turn() !== you) return false;
+    if (viewPly !== null || over || busy || chess.turn() !== you) return false;
     const p = chess.get(sq);
     return !!p && p.color === you;
   };
@@ -284,6 +227,7 @@
   };
 
   board.onSquareClick = (sq) => {
+    if (viewPly !== null) { if (!over) goLive(); return; }
     if (over || busy || chess.turn() !== you) return;
     const target = legal.find((m) => m.to === sq);
     if (selected && target) {
@@ -344,16 +288,20 @@
     // start rating right away so the badge is ready when the piece lands
     if (showRatings && m.color === you) m.rating = reviewMove(m, chess.history().length - 1);
     updateStatus();
+    if (viewPly !== null) goLive();
     await board.animateMove(m);
     if (myGame !== gameId) return;
     afterMove(m);
   }
 
+  // captures make their sound the moment the piece gets smashed
+  board.onImpact = (m) => { m.smashed = true; sfx.capture(); };
+
   function moveSound(m) {
     if (chess.in_check()) sfx.check();
     else if (m.promotion) sfx.promote();
     else if (m.flags.includes("k") || m.flags.includes("q")) sfx.castle();
-    else if (m.captured) sfx.capture();
+    else if (m.captured) { if (!m.smashed) sfx.capture(); }
     else sfx.move();
   }
 
@@ -365,6 +313,7 @@
     board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
     renderMoves();
     renderCaptured();
+    requestEval();
     react(m);
 
     if (chess.game_over()) return endGame();
@@ -376,15 +325,14 @@
     const myGame = gameId;
     busy = true;
     updateStatus(true);
-    await wait(450 + Math.random() * 550); // "thinking" so it feels natural
-    if (myGame !== gameId || over) return;
-    const m = BotBrain.pickMove(chess, bot);
+    // think while a short natural pause runs
+    const [m] = await Promise.all([thinkMove(), wait(450 + Math.random() * 550)]);
     if (myGame !== gameId || over || !m) return;
     await playMove({ from: m.from, to: m.to, promotion: m.promotion });
   }
 
-  function kingSquare(color) {
-    const b = chess.board();
+  function kingSquare(color, game = chess) {
+    const b = game.board();
     for (let r = 0; r < 8; r++)
       for (let f = 0; f < 8; f++)
         if (b[r][f] && b[r][f].type === "k" && b[r][f].color === color) return String.fromCharCode(97 + f) + (8 - r);
@@ -403,7 +351,7 @@
 
   // a random line from a topic, never the same one twice in a row
   function line(topic, piece) {
-    const list = bot.lines[topic];
+    const list = (bot.lines && bot.lines[topic]) || DEFAULT_LINES[topic];
     if (!list || !list.length) return "";
     const options = list.length > 1 ? list.filter((l) => l !== lastLine[topic]) : list;
     const l = options[Math.floor(Math.random() * options.length)];
@@ -464,6 +412,7 @@
       (m.rating || reviewMove(m, ply)).then((kind) => {
       if (!kind || myGame !== gameId || chess.history().length <= ply) return;
       moveTags[ply] = kind;
+      if (over) renderReview();
       renderMoves();
       // the badge sits on the piece until the next move
       const h = chess.history({ verbose: true });
@@ -491,6 +440,24 @@
     reviewer.onmessage = (e) => { const r = pending[e.data.id]; delete pending[e.data.id]; if (r) r(e.data.kind); };
     reviewer.onerror = () => { reviewer = null; };
   } catch (err) { reviewer = null; }
+
+  // The bot thinks in its own worker (falls back to thinking here).
+  let thinker = null, thinkId = 0;
+  const thinking = {};
+  try {
+    thinker = new Worker("game/bot-worker.js");
+    thinker.onmessage = (e) => { const r = thinking[e.data.id]; delete thinking[e.data.id]; if (r) r(e.data.move); };
+    thinker.onerror = () => { thinker = null; };
+  } catch (err) { thinker = null; }
+
+  function thinkMove() {
+    if (!thinker) return Promise.resolve(BotBrain.pickMove(chess, bot));
+    return new Promise((resolve) => {
+      const id = ++thinkId;
+      thinking[id] = resolve;
+      thinker.postMessage({ id, botId: bot.id, moves: chess.history() });
+    });
+  }
 
   function reviewMove(m, ply) {
     const plain = { from: m.from, to: m.to, promotion: m.promotion, piece: m.piece, captured: m.captured, color: m.color, flags: m.flags, san: m.san };
@@ -522,17 +489,97 @@
     if (!h.length) { el.innerHTML = `<div class="moves-empty">Make your first move!</div>`; return; }
     let html = "";
     for (let i = 0; i < h.length; i += 2) {
-      const lastW = i === h.length - 1, lastB = i + 1 === h.length - 1;
+      const cur = viewPly === null ? h.length - 1 : viewPly - 1;
+      const lastW = i === cur, lastB = i + 1 === cur;
       const tag = (k) => {
         const B = moveTags[k] && Board3D.BADGES[moveTags[k]];
         return B ? `<img class="tag" src="${Board3D.badgeImage(moveTags[k])}" alt="${B.icon}" title="${B.label}">` : "";
       };
       html += `<div class="move-row"><span class="n">${i / 2 + 1}.</span>
-        <span class="m ${lastW ? "last" : ""}">${tag(i)}${h[i]}</span>
-        <span class="m ${lastB ? "last" : ""}">${h[i + 1] ? tag(i + 1) + h[i + 1] : ""}</span></div>`;
+        <span class="m ${lastW ? "last" : ""}" data-ply="${i + 1}">${tag(i)}${h[i]}</span>
+        <span class="m ${lastB ? "last" : ""}" ${h[i + 1] ? `data-ply="${i + 2}"` : ""}>${h[i + 1] ? tag(i + 1) + h[i + 1] : ""}</span></div>`;
     }
     el.innerHTML = html;
-    el.scrollTop = el.scrollHeight;
+    if (viewPly === null) el.scrollTop = el.scrollHeight;
+  }
+
+  // ---------- Looking back through the game (← → keys, or click a move) ----------
+  let viewPly = null; // null = the live position; otherwise how many moves are shown
+  function showPly(n) {
+    const h = chess.history({ verbose: true });
+    if (n >= h.length) return goLive();
+    n = Math.max(0, n);
+    viewPly = n;
+    const past = new Chess();
+    h.slice(0, n).forEach((m) => past.move(m.san));
+    deselect();
+    board.clearBadge();
+    board.setPosition(past);
+    const last = h[n - 1];
+    board.setLastMove(last ? last.from : null, last ? last.to : null);
+    board.setCheck(past.in_check() ? kingSquare(past.turn(), past) : null);
+    $("#history-note").classList.remove("hidden");
+    renderMoves();
+    sfx.move();
+  }
+  function goLive() {
+    if (viewPly === null) return;
+    viewPly = null;
+    board.setPosition(chess);
+    const last = chess.history({ verbose: true }).pop();
+    board.setLastMove(last ? last.from : null, last ? last.to : null);
+    board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
+    $("#history-note").classList.add("hidden");
+    renderMoves();
+  }
+  document.addEventListener("keydown", (e) => {
+    if ($("#ingame").classList.contains("hidden") || !chess.history().length) return;
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    const len = chess.history().length;
+    const cur = viewPly === null ? len : viewPly;
+    if (e.key === "ArrowLeft") { e.preventDefault(); showPly(cur - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); if (viewPly !== null) showPly(cur + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); showPly(0); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); goLive(); }
+  });
+  $("#moves").addEventListener("click", (e) => {
+    const m = e.target.closest("[data-ply]");
+    if (m) showPly(Number(m.dataset.ply));
+  });
+
+  // ---------- Evaluation bar ----------
+  let evalId = 0;
+  function setEval(cp) {
+    const mate = Math.abs(cp) > 50000;
+    const pct = mate ? (cp > 0 ? 100 : 0) : 100 / (1 + Math.exp(-cp / 350));
+    $("#eval-fill").style.height = pct.toFixed(1) + "%";
+    const ahead = cp >= 0 ? "w" : "b";
+    $("#eval-num").textContent = mate ? "M" : (Math.abs(cp) / 100).toFixed(1);
+    $("#eval-bar").dataset.ahead = ahead;
+  }
+  function requestEval() {
+    const fen = chess.fen();
+    const my = ++evalId;
+    const done = (cp) => { if (my === evalId && typeof cp === "number") setEval(cp); };
+    if (!reviewer) return done(BotBrain.evaluatePos(fen));
+    const id = ++reviewId;
+    pending[id] = done;
+    reviewer.postMessage({ id, type: "eval", fen });
+  }
+
+  // ---------- Game review: accuracy and badge counts for your moves ----------
+  const ACC = { brilliant: 100, great: 100, best: 100, book: 100, excellent: 92, good: 80, inaccuracy: 55, miss: 35, mistake: 30, blunder: 5 };
+  function renderReview() {
+    const el = $("#result-review");
+    const mine = moveTags.filter((k, i) => k && (i % 2 === 0) === (you === "w"));
+    if (!showRatings || !mine.length) { el.classList.add("hidden"); return; }
+    const acc = mine.reduce((s, k) => s + (ACC[k] ?? 70), 0) / mine.length;
+    const order = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "miss", "blunder"];
+    const counts = order.map((k) => [k, mine.filter((x) => x === k).length]).filter(([, n]) => n);
+    el.innerHTML = `<div class="acc"><span>Accuracy</span><strong>${acc.toFixed(1)}</strong></div>
+      <div class="review-tags">${counts.map(([k, n]) =>
+        `<span title="${Board3D.BADGES[k].label}"><img src="${Board3D.badgeImage(k)}" alt="">${n}</span>`).join("")}</div>`;
+    el.classList.remove("hidden");
   }
 
   function renderCaptured() {
@@ -636,6 +683,12 @@
   });
 
   // ---------- Buttons ----------
+  $("#topview-btn").addEventListener("click", () => {
+    const on = !board.topView;
+    $("#topview-btn").classList.toggle("active", on);
+    board.setTopView(on);
+  });
+
   $("#flip-btn").addEventListener("click", () => {
     board.setOrientation(board.orientation === "w" ? "b" : "w");
   });
@@ -665,6 +718,9 @@
     gameId++;
     over = true;
     $("#result").classList.add("hidden");
+    $("#eval-bar").classList.add("hidden");
+    $("#topview-btn").classList.add("hidden");
+    viewPly = null; $("#history-note").classList.add("hidden");
     chess = new Chess();
     board.setPosition(chess);
     board.setLastMove(null);
@@ -709,6 +765,7 @@
     $("#result-title").textContent = title;
     $("#result-sub").textContent = sub;
     $("#result-icon").innerHTML = icon;
+    renderReview();
     setTimeout(() => $("#result").classList.remove("hidden"), 700);
   }
 })();

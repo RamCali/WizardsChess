@@ -1,0 +1,13 @@
+// Picks the bot's move off the main thread, so the board keeps animating while it thinks.
+importScripts("../vendor/chess.js", "bot.js");
+onmessage = (e) => {
+  const { id, botId, moves } = e.data;
+  let result = null;
+  try {
+    const chess = new Chess();
+    moves.forEach((san) => chess.move(san));
+    const m = BotBrain.pickMove(chess, BOTS.find((b) => b.id === botId));
+    if (m) result = { from: m.from, to: m.to, promotion: m.promotion };
+  } catch (err) { result = null; }
+  postMessage({ id, move: result });
+};
