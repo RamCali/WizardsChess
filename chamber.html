@@ -272,18 +272,11 @@
     </div>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three-r160/three.module.js",
-        "three/addons/controls/OrbitControls.js": "./vendor/three-r160/OrbitControls.js"
-      }
-    }
-  </script>
+  <!-- Three.js r160 + OrbitControls as one classic script, so the page also works opened from disk -->
+  <script src="vendor/three-r160/three.bundle.js"></script>
 
   <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const { THREE, OrbitControls } = window;
 
     // =========================================================================
     // 1. PROCEDURAL WEB AUDIO ENGINE
