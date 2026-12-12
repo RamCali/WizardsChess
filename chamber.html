@@ -219,10 +219,11 @@
 
     #captured-tray {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       font-size: 0.85rem;
       color: #b8ad98;
       margin-top: 4px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -238,6 +239,8 @@
           <span id="cap-white">Ivory Fallen: 0</span>
           <span>•</span>
           <span id="cap-black">Obsidian Fallen: 0</span>
+          <span>•</span>
+          <span id="halfmove-info">50-Move Clock: 0/100</span>
         </div>
       </div>
 
@@ -269,7 +272,6 @@
     </div>
   </div>
 
-  <!-- Three.js r160 & OrbitControls, vendored locally in vendor/three-r160 -->
   <script type="importmap">
     {
       "imports": {
@@ -284,7 +286,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
-    // 1. PROCEDURAL WEB AUDIO ENGINE (Stone grinding, sword clashes, shattering)
+    // 1. PROCEDURAL WEB AUDIO ENGINE
     // =========================================================================
     class WizardAudio {
       constructor() {
@@ -376,7 +378,6 @@
         this.init();
         const now = this.ctx.currentTime;
 
-        // Low heavy stone thud
         const sub = this.ctx.createOscillator();
         const subGain = this.ctx.createGain();
         sub.type = 'triangle';
@@ -388,7 +389,6 @@
         sub.start(now);
         sub.stop(now + 0.6);
 
-        // Crashing rock fragments
         const duration = 0.85;
         const bufferSize = Math.floor(this.ctx.sampleRate * duration);
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
@@ -430,7 +430,6 @@
       ctx.fillStyle = baseColor;
       ctx.fillRect(0, 0, size, size);
 
-      // Subtle mineral grain
       for (let i = 0; i < 6500; i++) {
         const x = Math.random() * size;
         const y = Math.random() * size;
@@ -442,7 +441,6 @@
         ctx.fill();
       }
 
-      // Carved stone veins & weathering
       ctx.strokeStyle = veinColor;
       for (let v = 0; v < 22; v++) {
         ctx.globalAlpha = 0.08 + Math.random() * 0.12;
@@ -512,7 +510,7 @@
     });
 
     // =========================================================================
-    // 3. LEWIS-CHESSMEN STYLE PIECE SCULPTOR
+    // 3. INTRICATE HARRY POTTER (LEWIS CHESSMEN) PIECE SCULPTOR
     // =========================================================================
     function buildWizardPiece(type, color) {
       const mat = color === 'w' ? whitePieceMat : blackPieceMat;
@@ -520,7 +518,6 @@
       const root = new THREE.Group();
       root.userData = { type, color };
 
-      // Helper for carved pedestal base (all pieces share heavy carved stone plinths)
       function addPedestal(radius, height) {
         const pts = [
           new THREE.Vector2(0, 0),
@@ -538,7 +535,6 @@
         mesh.receiveShadow = true;
         root.add(mesh);
 
-        // Carved runic rim
         const torus = new THREE.Mesh(
           new THREE.TorusGeometry(radius * 0.91, 0.022, 8, 28),
           metalMat
@@ -548,21 +544,17 @@
         root.add(torus);
       }
 
-      // Helper for sculpted solemn Lewis-style face
       function addCarvedFace(parent, scale = 1) {
         const headGroup = new THREE.Group();
 
-        // Helmet / Hooded skull
         const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scale, 0.38 * scale, 0.32 * scale), mat);
         cranium.castShadow = true;
         headGroup.add(cranium);
 
-        // Prominent brow ridge
         const brow = new THREE.Mesh(new THREE.BoxGeometry(0.34 * scale, 0.07 * scale, 0.09 * scale), mat);
         brow.position.set(0, 0.08 * scale, 0.14 * scale);
         headGroup.add(brow);
 
-        // Wide solemn Lewis eyes
         [-0.075, 0.075].forEach((ex) => {
           const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036 * scale, 10, 10), mat);
           eye.scale.set(1.2, 0.85, 0.6);
@@ -570,12 +562,10 @@
           headGroup.add(eye);
         });
 
-        // Straight carved nose
         const nose = new THREE.Mesh(new THREE.BoxGeometry(0.055 * scale, 0.14 * scale, 0.08 * scale), mat);
         nose.position.set(0, -0.02 * scale, 0.165 * scale);
         headGroup.add(nose);
 
-        // Carved beard / chin
         const beard = new THREE.Mesh(new THREE.BoxGeometry(0.28 * scale, 0.18 * scale, 0.24 * scale), mat);
         beard.position.set(0, -0.16 * scale, 0.05 * scale);
         headGroup.add(beard);
@@ -584,11 +574,10 @@
         return headGroup;
       }
 
-      let weaponPivot = new THREE.Group();
+      const weaponPivot = new THREE.Group();
       root.add(weaponPivot);
 
       if (type === 'p') {
-        // PAWN: Crouching armored foot-soldier with Gothic visored helm & broadsword
         addPedestal(0.36, 0.22);
 
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.28, 0.48, 12), mat);
@@ -596,7 +585,6 @@
         body.castShadow = true;
         root.add(body);
 
-        // Shoulder pauldrons
         [-0.22, 0.22].forEach((sx) => {
           const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat);
           pauldron.scale.set(1, 0.8, 1.2);
@@ -604,7 +592,6 @@
           root.add(pauldron);
         });
 
-        // Visored helm
         const helm = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 8), mat);
         helm.position.y = 0.84;
         helm.castShadow = true;
@@ -614,14 +601,12 @@
         visor.position.set(0, 0.77, 0.06);
         root.add(visor);
 
-        // Shield on left arm
         const shield = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.26), mat);
         shield.position.set(-0.24, 0.48, 0.12);
         shield.rotation.y = 0.35;
         shield.castShadow = true;
         root.add(shield);
 
-        // Broadsword in right hand (animated during attack!)
         weaponPivot.position.set(0.24, 0.56, 0.08);
         const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.04), metalMat);
         const blade = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.56, 0.09), metalMat);
@@ -629,10 +614,7 @@
         blade.castShadow = true;
         weaponPivot.add(hilt, blade);
         weaponPivot.rotation.x = 0.25;
-      }
-
-      else if (type === 'r') {
-        // ROOK: Heavy stone battlement tower with carved crenellations & glowing brazier core
+      } else if (type === 'r') {
         addPedestal(0.42, 0.26);
 
         const towerPts = [
@@ -649,7 +631,6 @@
         tower.receiveShadow = true;
         root.add(tower);
 
-        // 6 Battlement merlons
         for (let i = 0; i < 6; i++) {
           const angle = (i / 6) * Math.PI * 2;
           const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.11), mat);
@@ -659,7 +640,6 @@
           root.add(merlon);
         }
 
-        // Recessed Gothic arch slits
         for (let i = 0; i < 4; i++) {
           const angle = (i / 4) * Math.PI * 2;
           const slit = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.08), darkIronMat);
@@ -667,19 +647,14 @@
           slit.rotation.y = -angle;
           root.add(slit);
         }
-      }
-
-      else if (type === 'n') {
-        // KNIGHT: Iconic armored warhorse & rider with lance (Lewis style)
+      } else if (type === 'n') {
         addPedestal(0.42, 0.25);
 
-        // Armored warhorse torso
         const horseBody = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.58), mat);
         horseBody.position.set(0, 0.48, 0);
         horseBody.castShadow = true;
         root.add(horseBody);
 
-        // Horse neck & sculpted head
         const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.24), mat);
         neck.position.set(0, 0.74, 0.22);
         neck.rotation.x = -0.32;
@@ -692,14 +667,12 @@
         muzzle.castShadow = true;
         root.add(muzzle);
 
-        // Ears
         [-0.06, 0.06].forEach((ex) => {
           const ear = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 5), mat);
           ear.position.set(ex, 1.03, 0.24);
           root.add(ear);
         });
 
-        // Armored rider mounted atop
         const riderTorso = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.22), mat);
         riderTorso.position.set(0, 0.82, -0.05);
         riderTorso.castShadow = true;
@@ -709,56 +682,43 @@
         riderHelm.position.set(0, 1.12, -0.05);
         root.add(riderHelm);
 
-        // Jousting lance
         weaponPivot.position.set(0.22, 0.84, 0.05);
         const lance = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.95, 8), metalMat);
         lance.rotation.x = Math.PI / 2 - 0.18;
         lance.position.set(0, 0.08, 0.32);
         lance.castShadow = true;
         weaponPivot.add(lance);
-      }
-
-      else if (type === 'b') {
-        // BISHOP: Tall mitred Lewis cleric gripping a carved crozier staff
+      } else if (type === 'b') {
         addPedestal(0.41, 0.26);
 
-        // Draped clerical robes
         const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.82, 16), mat);
         robe.position.y = 0.66;
         robe.castShadow = true;
         root.add(robe);
 
-        // Carved face
         const head = addCarvedFace(root, 0.92);
         head.position.set(0, 1.2, 0);
 
-        // Tall split Bishop's Mitre crown
         const mitre = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.42, 4), mat);
         mitre.position.set(0, 1.54, 0);
         mitre.rotation.y = Math.PI / 4;
         mitre.castShadow = true;
         root.add(mitre);
 
-        // Ornate Crozier Staff
         weaponPivot.position.set(0.27, 0.72, 0.12);
         const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.35, 10), metalMat);
         staff.position.y = 0.18;
         const crook = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.024, 8, 16, Math.PI * 1.45), metalMat);
         crook.position.set(0, 0.86, 0);
         weaponPivot.add(staff, crook);
-      }
-
-      else if (type === 'q') {
-        // QUEEN: Seated Lewis Queen with hand resting on cheek in contemplation & high crown
+      } else if (type === 'q') {
         addPedestal(0.45, 0.28);
 
-        // Carved throne chair back (Lewis Queen detail)
         const throneBack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.05, 0.12), mat);
         throneBack.position.set(0, 0.82, -0.22);
         throneBack.castShadow = true;
         root.add(throneBack);
 
-        // Throne side pillars
         [-0.27, 0.27].forEach((tx) => {
           const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.18, 10), mat);
           pillar.position.set(tx, 0.86, -0.22);
@@ -767,17 +727,14 @@
           root.add(pillar, finial);
         });
 
-        // Seated royal robes
         const gown = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.76, 0.42), mat);
         gown.position.set(0, 0.66, 0.02);
         gown.castShadow = true;
         root.add(gown);
 
-        // Sculpted Queen face
         const head = addCarvedFace(root, 0.96);
         head.position.set(0, 1.22, 0.04);
 
-        // Circlet Crown with spires
         const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.14, 12), metalMat);
         crownBase.position.set(0, 1.44, 0.04);
         root.add(crownBase);
@@ -789,20 +746,15 @@
           root.add(spire);
         }
 
-        // Royal Scepter (swings down during capture!)
         weaponPivot.position.set(0.25, 0.88, 0.16);
         const scepter = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.75, 10), metalMat);
         scepter.position.y = 0.25;
         const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), metalMat);
         orb.position.y = 0.64;
         weaponPivot.add(scepter, orb);
-      }
-
-      else if (type === 'k') {
-        // KING: Imposing enthroned Lewis King holding a massive broadsword across his lap
+      } else if (type === 'k') {
         addPedestal(0.48, 0.3);
 
-        // Grand Carved Throne
         const throneBack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 1.24, 0.14), mat);
         throneBack.position.set(0, 0.92, -0.24);
         throneBack.castShadow = true;
@@ -816,17 +768,14 @@
           root.add(post, cap);
         });
 
-        // Heavy royal mantle & torso
         const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.84, 0.44), mat);
         torso.position.set(0, 0.72, 0.02);
         torso.castShadow = true;
         root.add(torso);
 
-        // Sculpted bearded King head
         const head = addCarvedFace(root, 1.05);
         head.position.set(0, 1.32, 0.04);
 
-        // Heavy Royal Crown with cross
         const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.18, 12), metalMat);
         crown.position.set(0, 1.56, 0.04);
         root.add(crown);
@@ -837,7 +786,6 @@
         crossH.position.set(0, 1.74, 0.04);
         root.add(crossV, crossH);
 
-        // Iconic King's Broadsword held across lap / raised to strike
         weaponPivot.position.set(0.26, 0.82, 0.24);
         const guard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.06), metalMat);
         const kingBlade = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.78, 0.11), metalMat);
@@ -847,7 +795,6 @@
         weaponPivot.rotation.z = 0.42;
       }
 
-      // Face Black pieces toward White (positive Z), White pieces toward Black (negative Z)
       root.rotation.y = color === 'w' ? Math.PI : 0;
       root.userData.weaponPivot = weaponPivot;
       return root;
@@ -882,11 +829,9 @@
     controls.maxPolarAngle = Math.PI * 0.46;
     controls.target.set(0, 0.4, 0);
 
-    // Atmospheric Chamber Lighting
     const hemiLight = new THREE.HemisphereLight(0x8899bb, 0x2b2118, 0.55);
     scene.add(hemiLight);
 
-    // Main overhead mystical moonlight shaft
     const dirLight = new THREE.DirectionalLight(0xdce6ff, 1.35);
     dirLight.position.set(5, 14, 6);
     dirLight.castShadow = true;
@@ -902,7 +847,6 @@
     dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
-    // Warm flickering torchlights around the chamber corners
     const torchLights = [];
     const torchPositions = [
       [-6.5, 3.2, -6.5],
@@ -917,7 +861,6 @@
       scene.add(pLight);
       torchLights.push(pLight);
 
-      // Stone brazier pillar
       const brazier = new THREE.Mesh(
         new THREE.CylinderGeometry(0.32, 0.48, 2.7, 8),
         blackPieceMat
@@ -927,7 +870,6 @@
       brazier.receiveShadow = true;
       scene.add(brazier);
 
-      // Glowing ember bowl
       const ember = new THREE.Mesh(
         new THREE.SphereGeometry(0.26, 12, 12),
         new THREE.MeshBasicMaterial({ color: 0xff9d3b })
@@ -936,7 +878,6 @@
       scene.add(ember);
     });
 
-    // Chamber Flagstone Floor
     const floorMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(46, 46),
       new THREE.MeshStandardMaterial({
@@ -952,11 +893,11 @@
     floorMesh.receiveShadow = true;
     scene.add(floorMesh);
 
-    // Chessboard Frame & 64 Carved Stone Squares
     const SQUARE_SIZE = 1.15;
     const boardGroup = new THREE.Group();
     scene.add(boardGroup);
 
+    // Outer stone plinth frame
     const frameMesh = new THREE.Mesh(
       new THREE.BoxGeometry(SQUARE_SIZE * 8 + 0.9, 0.36, SQUARE_SIZE * 8 + 0.9),
       new THREE.MeshStandardMaterial({
@@ -967,17 +908,17 @@
         metalness: 0.25
       })
     );
-    // Frame and trim sit just below the squares (top at y=0) so they don't cover or z-fight with them
+    // Frame top sits just under the squares (top at y=0) so they don't z-fight
     frameMesh.position.y = -0.2;
     frameMesh.receiveShadow = true;
     boardGroup.add(frameMesh);
 
-    // Gold trim border around playing grid
+    // Fix #1: Recessed bronze inlay collar sitting strictly below the checkerboard top (y = -0.08 to -0.375)
     const trimMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(SQUARE_SIZE * 8 + 0.16, 0.38, SQUARE_SIZE * 8 + 0.16),
+      new THREE.BoxGeometry(SQUARE_SIZE * 8 + 0.16, 0.295, SQUARE_SIZE * 8 + 0.16),
       bronzeAccentMat
     );
-    trimMesh.position.y = -0.195;
+    trimMesh.position.y = -0.2275;
     boardGroup.add(trimMesh);
 
     const lightSquareMat = new THREE.MeshStandardMaterial({
@@ -1007,6 +948,15 @@
       );
     }
 
+    // Invisible plane at y = 0 for accurate click-to-square picking even behind tall pieces
+    const boardHitPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(SQUARE_SIZE * 8, SQUARE_SIZE * 8),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    boardHitPlane.rotation.x = -Math.PI / 2;
+    boardHitPlane.position.y = 0;
+    boardGroup.add(boardHitPlane);
+
     for (let r = 0; r < 8; r++) {
       squareMeshes[r] = [];
       highlightMeshes[r] = [];
@@ -1021,7 +971,6 @@
         boardGroup.add(sqMesh);
         squareMeshes[r][c] = sqMesh;
 
-        // Enchanted rune highlight ring on square
         const ringGeo = new THREE.RingGeometry(0.24, 0.44, 24);
         const ringMat = new THREE.MeshBasicMaterial({
           color: 0xffd269,
@@ -1037,7 +986,6 @@
       }
     }
 
-    // Floating enchanted dust motes
     const moteCount = 160;
     const moteGeo = new THREE.BufferGeometry();
     const motePos = new Float32Array(moteCount * 3);
@@ -1070,7 +1018,6 @@
       sfx.playShatter();
       const mat = pieceColor === 'w' ? whitePieceMat : blackPieceMat;
 
-      // Spawn 34 stone chunks flying outward & bouncing on the board
       for (let i = 0; i < 34; i++) {
         const geo = shardGeometries[i % shardGeometries.length];
         const mesh = new THREE.Mesh(geo, mat);
@@ -1102,7 +1049,6 @@
         });
       }
 
-      // Spawn golden magical impact sparks
       for (let s = 0; s < 18; s++) {
         const spark = new THREE.Mesh(
           new THREE.OctahedronGeometry(0.055, 0),
@@ -1132,13 +1078,12 @@
           continue;
         }
 
-        d.vel.y -= 13.5 * dt; // Gravity
+        d.vel.y -= 13.5 * dt;
         d.mesh.position.addScaledVector(d.vel, dt);
         d.mesh.rotation.x += d.rotVel.x * dt;
         d.mesh.rotation.y += d.rotVel.y * dt;
         d.mesh.rotation.z += d.rotVel.z * dt;
 
-        // Bounce off chessboard surface
         if (!d.isSpark && d.mesh.position.y < 0.06) {
           d.mesh.position.y = 0.06;
           d.vel.y = Math.abs(d.vel.y) * 0.42;
@@ -1154,7 +1099,7 @@
     }
 
     // =========================================================================
-    // 6. FULL CHESS RULES ENGINE (Legal moves, Check, Checkmate, Castling, En Passant)
+    // 6. FULL CHESS RULES ENGINE (Castling color, 50-move, 3-fold, Insufficient material)
     // =========================================================================
     class ChessEngine {
       constructor() {
@@ -1162,7 +1107,6 @@
       }
 
       reset() {
-        // 8x8 grid: row 0 = Black back rank, row 7 = White back rank
         const backRank = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
         this.board = Array.from({ length: 8 }, () => Array(8).fill(null));
 
@@ -1174,9 +1118,53 @@
         }
 
         this.turn = 'w';
-        this.enPassantTarget = null; // { row, col }
+        this.enPassantTarget = null;
         this.captured = { w: 0, b: 0 };
-        this.gameOver = false;
+        this.halfmoveClock = 0;
+        this.positionCounts = new Map();
+        this.recordPosition();
+      }
+
+      getPositionKey(board = this.board, turn = this.turn, epTarget = this.enPassantTarget) {
+        let boardStr = '';
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p) {
+              boardStr += '.';
+            } else {
+              boardStr += p.color === 'w' ? p.type.toUpperCase() : p.type;
+            }
+          }
+          if (r < 7) boardStr += '/';
+        }
+
+        const wKing = board[7][4];
+        const bKing = board[0][4];
+        const wKRook = board[7][7];
+        const wQRook = board[7][0];
+        const bKRook = board[0][7];
+        const bQRook = board[0][0];
+
+        let rights = '';
+        if (wKing && wKing.type === 'k' && wKing.color === 'w' && !wKing.moved) {
+          if (wKRook && wKRook.type === 'r' && wKRook.color === 'w' && !wKRook.moved) rights += 'K';
+          if (wQRook && wQRook.type === 'r' && wQRook.color === 'w' && !wQRook.moved) rights += 'Q';
+        }
+        if (bKing && bKing.type === 'k' && bKing.color === 'b' && !bKing.moved) {
+          if (bKRook && bKRook.type === 'r' && bKRook.color === 'b' && !bKRook.moved) rights += 'k';
+          if (bQRook && bQRook.type === 'r' && bQRook.color === 'b' && !bQRook.moved) rights += 'q';
+        }
+
+        const epStr = epTarget ? `${epTarget.row},${epTarget.col}` : '-';
+        return `${boardStr}|${turn}|${rights || '-'}|${epStr}`;
+      }
+
+      recordPosition() {
+        const key = this.getPositionKey();
+        const count = (this.positionCounts.get(key) || 0) + 1;
+        this.positionCounts.set(key, count);
+        return count;
       }
 
       cloneBoard(board) {
@@ -1212,12 +1200,10 @@
           const startRow = color === 'w' ? 6 : 1;
           const promoRow = color === 'w' ? 0 : 7;
 
-          // Forward 1
           if (this.inBounds(r + dir, c) && !board[r + dir][c]) {
             const isPromo = r + dir === promoRow;
             moves.push({ from: { r, c }, to: { r: r + dir, c }, promotion: isPromo });
 
-            // Forward 2
             if (r === startRow && !board[r + dir * 2][c]) {
               moves.push({
                 from: { r, c },
@@ -1227,7 +1213,6 @@
             }
           }
 
-          // Diagonal captures + En Passant
           [-1, 1].forEach((dc) => {
             const tr = r + dir;
             const tc = c + dc;
@@ -1265,16 +1250,22 @@
             }
           }
 
-          // Castling
+          // Fix #3: Verify rook belongs to the king's own color as well
           if (!piece.moved && !this.isKingInCheck(board, color)) {
-            // Kingside
             const kRook = board[r][7];
-            if (kRook && kRook.type === 'r' && kRook.color === color && !kRook.moved && !board[r][5] && !board[r][6]) {
+            if (
+              kRook &&
+              kRook.type === 'r' &&
+              kRook.color === color &&
+              !kRook.moved &&
+              !board[r][5] &&
+              !board[r][6]
+            ) {
               if (!this.isSquareAttacked(board, r, 5, opp) && !this.isSquareAttacked(board, r, 6, opp)) {
                 moves.push({ from: { r, c }, to: { r, c: 6 }, castle: 'kingside' });
               }
             }
-            // Queenside
+
             const qRook = board[r][0];
             if (
               qRook &&
@@ -1385,22 +1376,55 @@
         return all;
       }
 
+      // Fix #5: Insufficient material draw detection
+      hasInsufficientMaterial() {
+        const minors = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = this.board[r][c];
+            if (!p || p.type === 'k') continue;
+            if (p.type === 'q' || p.type === 'r' || p.type === 'p') {
+              return false;
+            }
+            minors.push({ type: p.type, color: p.color, squareColor: (r + c) % 2 });
+          }
+        }
+
+        // K vs K, K+minor vs K, or K+B vs K+B on same square color
+        if (minors.length === 0) return true;
+        if (minors.length === 1) return true;
+        if (
+          minors.length === 2 &&
+          minors[0].type === 'b' &&
+          minors[1].type === 'b' &&
+          minors[0].color !== minors[1].color &&
+          minors[0].squareColor === minors[1].squareColor
+        ) {
+          return true;
+        }
+        return false;
+      }
+
       applyMove(move) {
         const piece = this.board[move.from.r][move.from.c];
-        let capturedSquare = null;
+        const isCapture = Boolean(move.enPassant || this.board[move.to.r][move.to.c]);
 
         if (move.enPassant) {
           const capRow = piece.color === 'w' ? move.to.r + 1 : move.to.r - 1;
-          capturedSquare = { r: capRow, c: move.to.c };
           this.captured[piece.color === 'w' ? 'b' : 'w']++;
         } else if (this.board[move.to.r][move.to.c]) {
-          capturedSquare = { r: move.to.r, c: move.to.c };
           this.captured[piece.color === 'w' ? 'b' : 'w']++;
         }
 
         this.board = this.simulateMove(this.board, move);
 
-        // Update En Passant target
+        // 50-move rule counter (100 half-moves = 50 full moves)
+        if (piece.type === 'p' || isCapture) {
+          this.halfmoveClock = 0;
+        } else {
+          this.halfmoveClock++;
+        }
+
         if (move.doublePawn) {
           this.enPassantTarget = {
             row: (move.from.r + move.to.r) / 2,
@@ -1411,36 +1435,68 @@
         }
 
         this.turn = this.turn === 'w' ? 'b' : 'w';
-        return capturedSquare;
+        const repetitionCount = this.recordPosition();
+        return { repetitionCount };
+      }
+
+      getGameOutcome() {
+        const inCheck = this.isKingInCheck(this.board, this.turn);
+        const allMoves = this.getAllLegalMoves(this.turn);
+
+        if (allMoves.length === 0) {
+          if (inCheck) {
+            const winner = this.turn === 'w' ? 'Obsidian Stone' : 'Ivory Stone';
+            return {
+              over: true,
+              title: 'CHECKMATE',
+              desc: `${winner} claims victory in the Enchanted Chamber!`
+            };
+          }
+          return {
+            over: true,
+            title: 'STALEMATE',
+            desc: 'No legal moves remain. The match ends in a draw.'
+          };
+        }
+
+        if (this.hasInsufficientMaterial()) {
+          return {
+            over: true,
+            title: 'DRAW — INSUFFICIENT MATERIAL',
+            desc: 'Neither side has enough force remaining to deliver checkmate.'
+          };
+        }
+
+        if (this.halfmoveClock >= 100) {
+          return {
+            over: true,
+            title: 'DRAW — 50-MOVE RULE',
+            desc: 'Fifty moves passed without a pawn advance or capture.'
+          };
+        }
+
+        const currentRep = this.positionCounts.get(this.getPositionKey()) || 0;
+        if (currentRep >= 3) {
+          return {
+            over: true,
+            title: 'DRAW — THREEFOLD REPETITION',
+            desc: 'The exact same board position occurred three times.'
+          };
+        }
+
+        return { over: false, inCheck };
       }
     }
 
     // =========================================================================
-    // 7. ENCHANTED AI OPPONENT (Minimax with Alpha-Beta Pruning)
+    // 7. ENCHANTED AI OPPONENT (Fix #4: Stalemate scores 0, not a win)
     // =========================================================================
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-
-    function evaluateBoard(engine) {
-      let score = 0;
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = engine.board[r][c];
-          if (!p) continue;
-          // Center control bonus
-          const centerDist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
-          const posBonus = (7 - centerDist) * 4;
-          const val = PIECE_VALUES[p.type] + posBonus;
-          score += p.color === 'b' ? val : -val;
-        }
-      }
-      return score;
-    }
 
     function computeBestAIMove(engine) {
       const moves = engine.getAllLegalMoves('b');
       if (moves.length === 0) return null;
 
-      // Sort captures first for faster alpha-beta pruning
       moves.sort((a, b) => (b.capture ? 1 : 0) - (a.capture ? 1 : 0));
 
       let bestScore = -Infinity;
@@ -1461,41 +1517,40 @@
           return s;
         }
 
+        // Legal moves are checked one at a time as they are searched, so alpha-beta
+        // cutoffs skip the expensive legality test for moves that are never reached.
         const color = maximizing ? 'b' : 'w';
-        const pseudoList = [];
+        let best = maximizing ? -Infinity : Infinity;
+        let anyLegal = false;
+        search:
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
-            if (simBoard[r][c]?.color === color) {
-              pseudoList.push(...engine.getPseudoMoves(simBoard, r, c, null));
+            if (simBoard[r][c]?.color !== color) continue;
+            for (const m of engine.getPseudoMoves(simBoard, r, c, null)) {
+              const nextB = engine.simulateMove(simBoard, m);
+              if (engine.isKingInCheck(nextB, color)) continue;
+              anyLegal = true;
+              const ev = minimax(nextB, depth - 1, alpha, beta, !maximizing);
+              if (maximizing) {
+                best = Math.max(best, ev);
+                alpha = Math.max(alpha, ev);
+              } else {
+                best = Math.min(best, ev);
+                beta = Math.min(beta, ev);
+              }
+              if (beta <= alpha) break search;
             }
           }
         }
 
-        if (maximizing) {
-          let maxEval = -Infinity;
-          for (const m of pseudoList) {
-            const nextB = engine.simulateMove(simBoard, m);
-            if (engine.isKingInCheck(nextB, 'b')) continue;
-            const ev = minimax(nextB, depth - 1, alpha, beta, false);
-            maxEval = Math.max(maxEval, ev);
-            alpha = Math.max(alpha, ev);
-            if (beta <= alpha) break;
+        // Terminal checkmate or stalemate (0 draw score, never a win)
+        if (!anyLegal) {
+          if (engine.isKingInCheck(simBoard, color)) {
+            return maximizing ? -19000 - depth * 100 : 19000 + depth * 100;
           }
-          if (maxEval === -Infinity) return engine.isKingInCheck(simBoard, 'b') ? -19000 - depth : 0;
-          return maxEval;
-        } else {
-          let minEval = Infinity;
-          for (const m of pseudoList) {
-            const nextB = engine.simulateMove(simBoard, m);
-            if (engine.isKingInCheck(nextB, 'w')) continue;
-            const ev = minimax(nextB, depth - 1, alpha, beta, true);
-            minEval = Math.min(minEval, ev);
-            beta = Math.min(beta, ev);
-            if (beta <= alpha) break;
-          }
-          if (minEval === Infinity) return engine.isKingInCheck(simBoard, 'w') ? 19000 + depth : 0;
-          return minEval;
+          return 0;
         }
+        return best;
       }
 
       for (const m of moves) {
@@ -1521,11 +1576,8 @@
     let isAnimating = false;
     let vsAI = true;
     let screenShake = 0;
-
-    // Active move animation state
-    let activeAnim = null;
-    // Bumped on every new match so a pending AI move from an old match is dropped
     let matchId = 0;
+    let activeAnim = null;
 
     function rebuild3DPieces() {
       for (let r = 0; r < 8; r++) {
@@ -1559,12 +1611,10 @@
       clearHighlights();
       if (!selectedSq) return;
 
-      // Selected square golden glow
       const selRing = highlightMeshes[selectedSq.r][selectedSq.c];
       selRing.material.color.setHex(0xffd97d);
       selRing.material.opacity = 0.85;
 
-      // Legal destination rings (Crimson for capture, Emerald/Gold for move)
       legalMovesForSelected.forEach((m) => {
         const ring = highlightMeshes[m.to.r][m.to.c];
         ring.material.color.setHex(m.capture ? 0xff4733 : 0x66e3a8);
@@ -1572,18 +1622,22 @@
       });
     }
 
-    // King vs king, or king vs king with a single bishop or knight
-    function isInsufficientMaterial(board) {
-      const others = [];
-      for (const row of board) for (const p of row) if (p && p.type !== 'k') others.push(p);
-      return others.length === 0 || (others.length === 1 && (others[0].type === 'b' || others[0].type === 'n'));
-    }
-
     function updateHUD() {
       const badge = document.getElementById('turn-badge');
       const ann = document.getElementById('announcement');
       document.getElementById('cap-white').textContent = `Ivory Fallen: ${chess.captured.w}`;
       document.getElementById('cap-black').textContent = `Obsidian Fallen: ${chess.captured.b}`;
+      document.getElementById('halfmove-info').textContent = `50-Move Clock: ${chess.halfmoveClock}/100`;
+
+      const outcome = chess.getGameOutcome();
+
+      if (outcome.over) {
+        badge.textContent = outcome.title;
+        badge.className = 'turn-badge white-turn';
+        ann.classList.remove('visible');
+        showEndModal(outcome.title, outcome.desc);
+        return;
+      }
 
       if (chess.turn === 'w') {
         badge.textContent = 'IVORY STONE TO MOVE';
@@ -1593,22 +1647,7 @@
         badge.className = 'turn-badge black-turn';
       }
 
-      const inCheck = chess.isKingInCheck(chess.board, chess.turn);
-      const allMoves = chess.getAllLegalMoves(chess.turn);
-
-      if (allMoves.length > 0 && isInsufficientMaterial(chess.board)) {
-        chess.gameOver = true;
-        ann.classList.remove('visible');
-        showGameOverModal('DRAW', 'Too few stones remain for either side to force checkmate.');
-      } else if (allMoves.length === 0) {
-        chess.gameOver = true;
-        if (inCheck) {
-          const winner = chess.turn === 'w' ? 'Obsidian Stone' : 'Ivory Stone';
-          showGameOverModal('CHECKMATE', `${winner} claims victory in the Enchanted Chamber!`);
-        } else {
-          showGameOverModal('STALEMATE', 'Neither monarch can command another move. A draw.');
-        }
-      } else if (inCheck) {
+      if (outcome.inCheck) {
         ann.textContent = 'CHECK!';
         ann.classList.add('visible');
       } else {
@@ -1616,7 +1655,7 @@
       }
     }
 
-    function showGameOverModal(title, desc) {
+    function showEndModal(title, desc) {
       const overlay = document.getElementById('modal-overlay');
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-desc').textContent = desc;
@@ -1655,7 +1694,6 @@
       overlay.classList.add('active');
     }
 
-    // Execute a move with stone sliding, combat strike, and shattering victim!
     function executeAnimatedMove(move) {
       isAnimating = true;
       clearHighlights();
@@ -1664,7 +1702,6 @@
       const startPos = boardToWorld(move.from.r, move.from.c);
       const endPos = boardToWorld(move.to.r, move.to.c);
 
-      // Determine victim mesh if any
       let victimSq = null;
       if (move.enPassant) {
         const capRow = chess.board[move.from.r][move.from.c].color === 'w' ? move.to.r + 1 : move.to.r - 1;
@@ -1675,11 +1712,7 @@
 
       const victimMesh = victimSq ? pieceMeshes[victimSq.r][victimSq.c] : null;
       const isKnight = attackerMesh.userData.type === 'n';
-
-      // Stop short of victim if capturing so attacker can swing weapon!
-      const travelTarget = victimMesh
-        ? startPos.clone().lerp(endPos, 0.68)
-        : endPos.clone();
+      const travelTarget = victimMesh ? startPos.clone().lerp(endPos, 0.68) : endPos.clone();
 
       sfx.playStoneSlide(0.65);
 
@@ -1692,9 +1725,10 @@
         travelTarget,
         endPos,
         isKnight,
-        phase: 'move', // 'move' -> 'strike' -> 'settle'
+        phase: 'move',
         t: 0,
-        shattered: false
+        shattered: false,
+        scheduledMatchId: matchId
       };
     }
 
@@ -1710,7 +1744,6 @@
 
         a.attackerMesh.position.lerpVectors(a.startPos, a.travelTarget, ease);
 
-        // Knights leap over pieces; other stone pieces rumble & grind across the board
         if (a.isKnight) {
           a.attackerMesh.position.y = Math.sin(p * Math.PI) * 1.15;
         } else {
@@ -1735,7 +1768,6 @@
         const pivot = a.attackerMesh.userData.weaponPivot;
         if (a.restRotX === undefined) a.restRotX = pivot.rotation.x;
 
-        // Wind up and smash down!
         if (p < 0.35) {
           const w = p / 0.35;
           pivot.rotation.x = a.restRotX - 0.85 * w;
@@ -1746,7 +1778,6 @@
           a.attackerMesh.rotation.x = -0.14 + 0.28 * Math.sin(s * Math.PI * 0.65);
         }
 
-        // At impact (55% through strike), shatter victim into flying stone debris!
         if (p >= 0.55 && !a.shattered) {
           a.shattered = true;
           const vColor = a.victimMesh.userData.color;
@@ -1776,12 +1807,12 @@
       const a = activeAnim;
       activeAnim = null;
 
-      // Update board meshes
+      if (a.scheduledMatchId !== matchId) return;
+
       pieceMeshes[a.move.from.r][a.move.from.c] = null;
       pieceMeshes[a.move.to.r][a.move.to.c] = a.attackerMesh;
       a.attackerMesh.position.copy(a.endPos);
 
-      // Handle Castling Rook visual shift
       if (a.move.castle === 'kingside') {
         const rook = pieceMeshes[a.move.from.r][7];
         pieceMeshes[a.move.from.r][5] = rook;
@@ -1796,7 +1827,6 @@
 
       chess.applyMove(a.move);
 
-      // Handle Pawn Promotion mesh replacement
       if (a.move.promotion) {
         scene.remove(a.attackerMesh);
         const promotedPiece = chess.board[a.move.to.r][a.move.to.c];
@@ -1810,89 +1840,95 @@
       selectedSq = null;
       legalMovesForSelected = [];
       isAnimating = false;
+
+      const outcome = chess.getGameOutcome();
       updateHUD();
 
-      // Trigger AI response if enabled & it's Black's turn
-      if (!chess.gameOver && vsAI && chess.turn === 'b') {
-        const forMatch = matchId;
+      // Fix #2: Capture matchId in closure so resetting cancels stale AI moves
+      if (!outcome.over && vsAI && chess.turn === 'b') {
+        const currentMatch = matchId;
         setTimeout(() => {
-          if (forMatch !== matchId || !vsAI || chess.gameOver || chess.turn !== 'b' || isAnimating) return;
+          if (currentMatch !== matchId || isAnimating) return;
           const aiMove = computeBestAIMove(chess);
-          if (aiMove) executeAnimatedMove(aiMove);
+          if (aiMove && currentMatch === matchId) {
+            executeAnimatedMove(aiMove);
+          }
         }, 420);
       }
     }
 
     // =========================================================================
-    // 9. RAYCASTING & PLAYER INTERACTION
+    // 9. RAYCASTING & PLAYER INTERACTION (Fix #6: Square picking behind tall pieces)
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
+
+    function resolveBoardSquareFromPointer(clientX, clientY) {
+      pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      // Every square under the pointer, nearest first: pieces the ray passes through,
+      // then the board square where it meets the ground.
+      const candidates = [];
+      const pieceList = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (pieceMeshes[r][c]) pieceList.push(pieceMeshes[r][c]);
+        }
+      }
+      for (const hit of raycaster.intersectObjects(pieceList, true)) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const pm = pieceMeshes[r][c];
+            if (pm && (hit.object === pm || pm.getObjectById(hit.object.id)) &&
+                !candidates.some((q) => q.r === r && q.c === c)) {
+              candidates.push({ r, c });
+            }
+          }
+        }
+      }
+      const planeHits = raycaster.intersectObject(boardHitPlane, false);
+      if (planeHits.length > 0) {
+        const pt = planeHits[0].point;
+        const c = Math.floor(pt.x / SQUARE_SIZE + 4);
+        const r = Math.floor(pt.z / SQUARE_SIZE + 4);
+        if (r >= 0 && r < 8 && c >= 0 && c < 8) candidates.push({ r, c });
+      }
+      if (candidates.length === 0) return null;
+
+      // Clicking one of your own pieces selects it. Otherwise look past tall pieces
+      // for a legal destination, so squares hidden behind a piece can still be chosen.
+      const isOwn = ({ r, c }) => chess.board[r][c]?.color === chess.turn;
+      const isSelected = ({ r, c }) => selectedSq && selectedSq.r === r && selectedSq.c === c;
+      const isDest = ({ r, c }) => legalMovesForSelected.some((m) => m.to.r === r && m.to.c === c);
+      const nearest = candidates[0];
+      if (isOwn(nearest) && !isSelected(nearest)) return nearest;
+      return candidates.find(isDest) || candidates.find(isOwn) || nearest;
+    }
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
       pointerDownPos = { x: e.clientX, y: e.clientY };
     });
 
     renderer.domElement.addEventListener('pointerup', (e) => {
-      if (e.button !== 0 || isAnimating || chess.gameOver) return;
+      if (e.button !== 0 || isAnimating || chess.getGameOutcome().over) return;
       if (vsAI && chess.turn === 'b') return;
 
-      // Ignore camera drag releases
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (dist > 6) return;
 
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-
-      // Collect all square meshes and piece meshes
-      const targets = [];
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          targets.push(squareMeshes[r][c]);
-          if (pieceMeshes[r][c]) targets.push(pieceMeshes[r][c]);
-        }
-      }
-
-      const hits = raycaster.intersectObjects(targets, true);
-      if (hits.length === 0) {
+      const sq = resolveBoardSquareFromPointer(e.clientX, e.clientY);
+      if (!sq) {
         selectedSq = null;
         legalMovesForSelected = [];
         clearHighlights();
         return;
       }
 
-      // Map each hit back to a board square, nearest first
-      const squareOf = (obj) => {
-        for (let o = obj; o; o = o.parent) {
-          if (o.userData && typeof o.userData.row === 'number') return { r: o.userData.row, c: o.userData.col };
-        }
-        for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            const pm = pieceMeshes[r][c];
-            if (pm && (obj === pm || pm.getObjectById(obj.id))) return { r, c };
-          }
-        }
-        return null;
-      };
-      const hitSquares = hits.map((h) => squareOf(h.object)).filter(Boolean);
-      if (hitSquares.length === 0) return;
-
-      // A tall piece can hide the square behind it. Clicking another of your own pieces
-      // selects it; otherwise look past the nearest hit for a legal destination.
-      const isOwn = ({ r, c }) => chess.board[r][c]?.color === chess.turn;
-      const isSelected = ({ r, c }) => selectedSq && selectedSq.r === r && selectedSq.c === c;
-      const isDest = ({ r, c }) => legalMovesForSelected.some((m) => m.to.r === r && m.to.c === c);
-      const nearest = hitSquares[0];
-      const useful = (isOwn(nearest) && !isSelected(nearest) && nearest) ||
-        hitSquares.find(isDest) || hitSquares.find(isOwn) || nearest;
-      const clickedR = useful.r;
-      const clickedC = useful.c;
-
-      // Check if clicked square is a legal destination for currently selected piece
       const chosenMove = legalMovesForSelected.find(
-        (m) => m.to.r === clickedR && m.to.c === clickedC
+        (m) => m.to.r === sq.r && m.to.c === sq.c
       );
 
       if (chosenMove) {
@@ -1907,11 +1943,10 @@
         return;
       }
 
-      // Otherwise select friendly piece
-      const clickedPiece = chess.board[clickedR][clickedC];
+      const clickedPiece = chess.board[sq.r][sq.c];
       if (clickedPiece && clickedPiece.color === chess.turn) {
-        selectedSq = { r: clickedR, c: clickedC };
-        legalMovesForSelected = chess.getLegalMoves(clickedR, clickedC);
+        selectedSq = sq;
+        legalMovesForSelected = chess.getLegalMoves(sq.r, sq.c);
         sfx.playSelect();
         showLegalHighlights();
       } else {
@@ -1925,7 +1960,7 @@
     // 10. UI BUTTON CONTROLS & MAIN ANIMATION LOOP
     // =========================================================================
     function startNewMatch() {
-      matchId++;
+      matchId++; // Invalidates any pending AI timeout or prior match completion
       document.getElementById('modal-overlay').classList.remove('active');
       activeAnim = null;
       isAnimating = false;
@@ -1964,7 +1999,6 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Initialize board
     rebuild3DPieces();
 
     const clock = new THREE.Clock();
@@ -1974,12 +2008,10 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Flickering chamber torches
       torchLights.forEach((light, idx) => {
         light.intensity = 13.5 + Math.sin(elapsed * 7.5 + idx * 1.9) * 2.2 + Math.cos(elapsed * 13 + idx) * 1.1;
       });
 
-      // Gentle levitation bob on currently selected piece
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const pm = pieceMeshes[r][c];
@@ -1992,7 +2024,6 @@
         }
       }
 
-      // Pulse enchanted destination rings
       highlightMeshes.forEach((row) =>
         row.forEach((ring) => {
           if (ring.material.opacity > 0) {
@@ -2001,13 +2032,12 @@
         })
       );
 
-      // Drift dust motes
       dustMotes.rotation.y = elapsed * 0.025;
 
       updateMoveAnimation(dt);
       updateDebris(dt);
 
-      // Camera impact shake on stone shatter
+      // Camera impact shake, undone after the frame so the camera doesn't drift
       controls.update();
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
       const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
