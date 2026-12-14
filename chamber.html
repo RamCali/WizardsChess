@@ -547,289 +547,226 @@
     });
 
     // =========================================================================
-    // 3. INTRICATE HARRY POTTER (LEWIS CHESSMEN) PIECE SCULPTOR
+    // 3. STONE-CARVED WIZARD PIECES (Ram's designs: pedestal, pawn, rook,
+    //    knight, bishop; queen and king carved to match)
     // =========================================================================
+    // Weathered micro-pitting bump map shared by every piece
+    function createPieceStoneBump() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 25000; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const radius = Math.random() * 2.5;
+        const shade = Math.floor(Math.random() * 255);
+        ctx.fillStyle = `rgba(${shade},${shade},${shade},0.15)`;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(2, 2);
+      return texture;
+    }
+    const pieceStoneBump = createPieceStoneBump();
+
+    // Aged ivory/limestone vs. dark obsidian/basalt
+    const whiteStonePieceMat = new THREE.MeshStandardMaterial({
+      color: 0xd8cfc0,
+      roughness: 0.65,
+      metalness: 0.05,
+      bumpMap: pieceStoneBump,
+      bumpScale: 0.03
+    });
+    const blackStonePieceMat = new THREE.MeshStandardMaterial({
+      color: 0x26282e,
+      roughness: 0.5,
+      metalness: 0.15,
+      bumpMap: pieceStoneBump,
+      bumpScale: 0.03
+    });
+
+    // The designs are drawn about 2.5x board size; this shrinks them to fit a square.
+    const PIECE_SCALE = 0.4;
+
+    // Every piece of the same kind shares its geometry, so 32 pieces stay cheap.
+    const pieceGeoCache = new Map();
+    function cachedGeo(key, make) {
+      if (!pieceGeoCache.has(key)) pieceGeoCache.set(key, make());
+      return pieceGeoCache.get(key);
+    }
+    function latheGeo(key, points, segments = 32) {
+      return cachedGeo(key, () => {
+        const geo = new THREE.LatheGeometry(points.map((p) => new THREE.Vector2(p[0], p[1])), segments);
+        geo.computeVertexNormals();
+        return geo;
+      });
+    }
+
+    const PEDESTAL_PROFILE = [
+      [0.0, 0.0], [1.0, 0.0], [1.05, 0.15], [0.95, 0.25],
+      [0.98, 0.35], [0.80, 0.55], [0.85, 0.65], [0.72, 0.75], [0.0, 0.75]
+    ];
+
     function buildWizardPiece(type, color) {
-      const mat = color === 'w' ? whitePieceMat : blackPieceMat;
+      const mat = color === 'w' ? whiteStonePieceMat : blackStonePieceMat;
       const metalMat = color === 'w' ? bronzeAccentMat : darkIronMat;
       const root = new THREE.Group();
       root.userData = { type, color };
 
-      function addPedestal(radius, height) {
-        const pts = [
-          new THREE.Vector2(0, 0),
-          new THREE.Vector2(radius, 0),
-          new THREE.Vector2(radius, height * 0.25),
-          new THREE.Vector2(radius * 0.9, height * 0.35),
-          new THREE.Vector2(radius * 0.94, height * 0.55),
-          new THREE.Vector2(radius * 0.82, height * 0.75),
-          new THREE.Vector2(radius * 0.86, height),
-          new THREE.Vector2(0, height)
-        ];
-        const geo = new THREE.LatheGeometry(pts, 24);
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        root.add(mesh);
+      // Everything below is authored in design units and scaled down once here.
+      const carved = new THREE.Group();
+      carved.scale.setScalar(PIECE_SCALE);
+      root.add(carved);
 
-        const torus = new THREE.Mesh(
-          new THREE.TorusGeometry(radius * 0.91, 0.022, 8, 28),
-          metalMat
-        );
-        torus.rotation.x = Math.PI / 2;
-        torus.position.y = height * 0.55;
-        root.add(torus);
+      function add(geo, m = mat, opts = {}) {
+        const mesh = new THREE.Mesh(geo, m);
+        mesh.castShadow = opts.shadow !== false;
+        if (opts.receive) mesh.receiveShadow = true;
+        (opts.parent || carved).add(mesh);
+        return mesh;
+      }
+      function addLathe(key, profile, segments) {
+        return add(latheGeo(key, profile, segments));
+      }
+      function addPedestal(scale) {
+        const ped = add(latheGeo('pedestal', PEDESTAL_PROFILE, 36), mat, { receive: true });
+        ped.scale.setScalar(scale);
       }
 
-      function addCarvedFace(parent, scale = 1) {
-        const headGroup = new THREE.Group();
-
-        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scale, 0.38 * scale, 0.32 * scale), mat);
-        cranium.castShadow = true;
-        headGroup.add(cranium);
-
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.34 * scale, 0.07 * scale, 0.09 * scale), mat);
-        brow.position.set(0, 0.08 * scale, 0.14 * scale);
-        headGroup.add(brow);
-
-        [-0.075, 0.075].forEach((ex) => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036 * scale, 10, 10), mat);
-          eye.scale.set(1.2, 0.85, 0.6);
-          eye.position.set(ex * scale, 0.02 * scale, 0.155 * scale);
-          headGroup.add(eye);
-        });
-
-        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.055 * scale, 0.14 * scale, 0.08 * scale), mat);
-        nose.position.set(0, -0.02 * scale, 0.165 * scale);
-        headGroup.add(nose);
-
-        const beard = new THREE.Mesh(new THREE.BoxGeometry(0.28 * scale, 0.18 * scale, 0.24 * scale), mat);
-        beard.position.set(0, -0.16 * scale, 0.05 * scale);
-        headGroup.add(beard);
-
-        parent.add(headGroup);
-        return headGroup;
-      }
-
+      // Weapons stay so the capture strike still has something to swing.
       const weaponPivot = new THREE.Group();
-      root.add(weaponPivot);
+      carved.add(weaponPivot);
 
       if (type === 'p') {
-        addPedestal(0.36, 0.22);
+        // Hooded / helmeted foot soldier
+        addPedestal(0.85);
+        addLathe('pawn-body', [[0.62, 0.6], [0.65, 1.0], [0.50, 1.6], [0.55, 1.75], [0.35, 1.85]], 24);
+        addLathe('pawn-head', [[0.32, 1.85], [0.38, 2.1], [0.34, 2.35], [0.15, 2.55], [0.0, 2.6]], 24);
+        const visor = add(cachedGeo('pawn-visor', () => new THREE.BoxGeometry(0.45, 0.12, 0.3)));
+        visor.position.set(0, 2.22, 0.25);
 
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.28, 0.48, 12), mat);
-        body.position.y = 0.45;
-        body.castShadow = true;
-        root.add(body);
-
-        [-0.22, 0.22].forEach((sx) => {
-          const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat);
-          pauldron.scale.set(1, 0.8, 1.2);
-          pauldron.position.set(sx, 0.64, 0);
-          root.add(pauldron);
-        });
-
-        const helm = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 8), mat);
-        helm.position.y = 0.84;
-        helm.castShadow = true;
-        root.add(helm);
-
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.18), metalMat);
-        visor.position.set(0, 0.77, 0.06);
-        root.add(visor);
-
-        const shield = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.26), mat);
-        shield.position.set(-0.24, 0.48, 0.12);
-        shield.rotation.y = 0.35;
-        shield.castShadow = true;
-        root.add(shield);
-
-        weaponPivot.position.set(0.24, 0.56, 0.08);
-        const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.04), metalMat);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.56, 0.09), metalMat);
-        blade.position.y = 0.28;
-        blade.castShadow = true;
-        weaponPivot.add(hilt, blade);
+        weaponPivot.position.set(0.66, 1.35, 0.2);
         weaponPivot.rotation.x = 0.25;
+        add(cachedGeo('pawn-hilt', () => new THREE.BoxGeometry(0.4, 0.1, 0.1)), metalMat, { parent: weaponPivot });
+        const blade = add(cachedGeo('pawn-blade', () => new THREE.BoxGeometry(0.11, 1.4, 0.22)), metalMat, { parent: weaponPivot });
+        blade.position.y = 0.7;
       } else if (type === 'r') {
-        addPedestal(0.42, 0.26);
-
-        const towerPts = [
-          new THREE.Vector2(0, 0.26),
-          new THREE.Vector2(0.35, 0.26),
-          new THREE.Vector2(0.31, 0.65),
-          new THREE.Vector2(0.28, 1.05),
-          new THREE.Vector2(0.36, 1.15),
-          new THREE.Vector2(0.36, 1.28),
-          new THREE.Vector2(0, 1.28)
-        ];
-        const tower = new THREE.Mesh(new THREE.LatheGeometry(towerPts, 16), mat);
-        tower.castShadow = true;
-        tower.receiveShadow = true;
-        root.add(tower);
-
-        for (let i = 0; i < 6; i++) {
-          const angle = (i / 6) * Math.PI * 2;
-          const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.11), mat);
-          merlon.position.set(Math.cos(angle) * 0.29, 1.35, Math.sin(angle) * 0.29);
-          merlon.rotation.y = -angle;
-          merlon.castShadow = true;
-          root.add(merlon);
-        }
-
-        for (let i = 0; i < 4; i++) {
-          const angle = (i / 4) * Math.PI * 2;
-          const slit = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.08), darkIronMat);
-          slit.position.set(Math.cos(angle) * 0.29, 0.76, Math.sin(angle) * 0.29);
-          slit.rotation.y = -angle;
-          root.add(slit);
+        // Fortified citadel tower
+        addPedestal(1.0);
+        addLathe('rook-tower', [[0.72, 0.7], [0.68, 1.2], [0.58, 2.4], [0.72, 2.6], [0.72, 2.8], [0.55, 2.8], [0.0, 2.8]], 32);
+        const merlonGeo = cachedGeo('rook-merlon', () => new THREE.BoxGeometry(0.24, 0.32, 0.16));
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          const merlon = add(merlonGeo);
+          merlon.position.set(Math.cos(angle) * 0.64, 2.95, Math.sin(angle) * 0.64);
+          merlon.rotation.y = -angle + Math.PI / 2;
         }
       } else if (type === 'n') {
-        addPedestal(0.42, 0.25);
-
-        const horseBody = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.58), mat);
-        horseBody.position.set(0, 0.48, 0);
-        horseBody.castShadow = true;
-        root.add(horseBody);
-
-        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.24), mat);
-        neck.position.set(0, 0.74, 0.22);
-        neck.rotation.x = -0.32;
-        neck.castShadow = true;
-        root.add(neck);
-
-        const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.34), mat);
-        muzzle.position.set(0, 0.88, 0.34);
-        muzzle.rotation.x = 0.35;
-        muzzle.castShadow = true;
-        root.add(muzzle);
-
-        [-0.06, 0.06].forEach((ex) => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 5), mat);
-          ear.position.set(ex, 1.03, 0.24);
-          root.add(ear);
+        // Armored warhorse
+        addPedestal(1.0);
+        const horseGeo = cachedGeo('knight-horse', () => {
+          const shape = new THREE.Shape();
+          shape.moveTo(-0.45, 0.7);
+          shape.lineTo(0.45, 0.7);   // Chest base
+          shape.lineTo(0.55, 1.4);   // Chest curve
+          shape.lineTo(0.35, 2.0);   // Throat
+          shape.lineTo(0.65, 2.15);  // Muzzle bottom
+          shape.lineTo(0.72, 2.35);  // Nose
+          shape.lineTo(0.25, 2.75);  // Forehead
+          shape.lineTo(0.15, 3.05);  // Ears tip
+          shape.lineTo(-0.05, 2.8);  // Back of head
+          shape.lineTo(-0.35, 2.2);  // Arched mane
+          shape.lineTo(-0.52, 1.4);  // Back
+          shape.closePath();
+          const geo = new THREE.ExtrudeGeometry(shape, {
+            steps: 2, depth: 0.36, bevelEnabled: true,
+            bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 4
+          });
+          geo.center();
+          return geo;
         });
+        const horse = add(horseGeo);
+        horse.position.set(0, 1.85, 0);
+        // Side-on so the horse's profile reads from the player's seat
+        horse.rotation.y = 0;
 
-        const riderTorso = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.22), mat);
-        riderTorso.position.set(0, 0.82, -0.05);
-        riderTorso.castShadow = true;
-        root.add(riderTorso);
-
-        const riderHelm = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 8), mat);
-        riderHelm.position.set(0, 1.12, -0.05);
-        root.add(riderHelm);
-
-        weaponPivot.position.set(0.22, 0.84, 0.05);
-        const lance = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.95, 8), metalMat);
+        weaponPivot.position.set(0.5, 2.0, 0.1);
+        const lance = add(cachedGeo('knight-lance', () => new THREE.ConeGeometry(0.09, 2.2, 8)), metalMat, { parent: weaponPivot });
         lance.rotation.x = Math.PI / 2 - 0.18;
-        lance.position.set(0, 0.08, 0.32);
-        lance.castShadow = true;
-        weaponPivot.add(lance);
+        lance.position.set(0, 0.2, 0.75);
       } else if (type === 'b') {
-        addPedestal(0.41, 0.26);
+        // Mitred cleric / sorcerer
+        addPedestal(0.95);
+        addLathe('bishop-robe', [[0.68, 0.7], [0.62, 1.5], [0.45, 2.3], [0.58, 2.45], [0.35, 2.6]], 32);
+        addLathe('bishop-mitre', [[0.36, 2.6], [0.44, 2.9], [0.35, 3.3], [0.12, 3.65], [0.0, 3.75]], 24);
+        const finial = add(cachedGeo('bishop-finial', () => new THREE.SphereGeometry(0.1, 12, 10)));
+        finial.position.y = 3.8;
 
-        const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.82, 16), mat);
-        robe.position.y = 0.66;
-        robe.castShadow = true;
-        root.add(robe);
-
-        const head = addCarvedFace(root, 0.92);
-        head.position.set(0, 1.2, 0);
-
-        const mitre = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.42, 4), mat);
-        mitre.position.set(0, 1.54, 0);
-        mitre.rotation.y = Math.PI / 4;
-        mitre.castShadow = true;
-        root.add(mitre);
-
-        weaponPivot.position.set(0.27, 0.72, 0.12);
-        const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.35, 10), metalMat);
-        staff.position.y = 0.18;
-        const crook = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.024, 8, 16, Math.PI * 1.45), metalMat);
-        crook.position.set(0, 0.86, 0);
-        weaponPivot.add(staff, crook);
+        weaponPivot.position.set(0.7, 1.8, 0.3);
+        const staff = add(cachedGeo('bishop-staff', () => new THREE.CylinderGeometry(0.06, 0.075, 3.2, 10)), metalMat, { parent: weaponPivot });
+        staff.position.y = 0.45;
+        const crook = add(cachedGeo('bishop-crook', () => new THREE.TorusGeometry(0.22, 0.06, 8, 16, Math.PI * 1.45)), metalMat, { parent: weaponPivot });
+        crook.position.y = 2.1;
       } else if (type === 'q') {
-        addPedestal(0.45, 0.28);
+        // Sorceress queen: flowing gown, ruffed collar, spiked coronet
+        addPedestal(1.0);
+        addLathe('queen-gown', [
+          [0.70, 0.7], [0.66, 1.2], [0.52, 1.9], [0.40, 2.4],
+          [0.46, 2.62], [0.64, 2.78], [0.58, 2.86], [0.28, 2.92]
+        ], 32);
+        addLathe('queen-head', [[0.27, 2.9], [0.34, 3.06], [0.32, 3.26], [0.22, 3.4], [0.0, 3.44]], 24);
+        addLathe('queen-coronet', [[0.31, 3.22], [0.38, 3.44], [0.34, 3.46], [0.28, 3.26]], 32);
+        const spikeGeo = cachedGeo('queen-spike', () => new THREE.ConeGeometry(0.06, 0.3, 6));
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const spike = add(spikeGeo);
+          spike.position.set(Math.cos(a) * 0.35, 3.58, Math.sin(a) * 0.35);
+        }
+        const orb = add(cachedGeo('queen-orb', () => new THREE.SphereGeometry(0.13, 14, 12)));
+        orb.position.y = 3.56;
 
-        const throneBack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.05, 0.12), mat);
-        throneBack.position.set(0, 0.82, -0.22);
-        throneBack.castShadow = true;
-        root.add(throneBack);
-
-        [-0.27, 0.27].forEach((tx) => {
-          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.18, 10), mat);
-          pillar.position.set(tx, 0.86, -0.22);
-          const finial = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), metalMat);
-          finial.position.set(tx, 1.48, -0.22);
-          root.add(pillar, finial);
-        });
-
-        const gown = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.76, 0.42), mat);
-        gown.position.set(0, 0.66, 0.02);
-        gown.castShadow = true;
-        root.add(gown);
-
-        const head = addCarvedFace(root, 0.96);
-        head.position.set(0, 1.22, 0.04);
-
-        const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.14, 12), metalMat);
-        crownBase.position.set(0, 1.44, 0.04);
-        root.add(crownBase);
-
+        weaponPivot.position.set(0.62, 2.0, 0.35);
+        const scepter = add(cachedGeo('queen-scepter', () => new THREE.CylinderGeometry(0.055, 0.065, 1.9, 10)), metalMat, { parent: weaponPivot });
+        scepter.position.y = 0.6;
+        const gem = add(cachedGeo('queen-gem', () => new THREE.OctahedronGeometry(0.19, 0)), metalMat, { parent: weaponPivot });
+        gem.position.y = 1.6;
+      } else if (type === 'k') {
+        // Warlock king: heavy mantle, battlemented crown, orb and cross
+        addPedestal(1.05);
+        addLathe('king-robe', [
+          [0.74, 0.75], [0.70, 1.3], [0.54, 2.1], [0.50, 2.5],
+          [0.66, 2.7], [0.68, 2.85], [0.34, 2.98]
+        ], 32);
+        addLathe('king-head', [[0.32, 2.96], [0.38, 3.18], [0.36, 3.38], [0.0, 3.42]], 24);
+        addLathe('king-crown', [[0.35, 3.3], [0.44, 3.62], [0.40, 3.64], [0.32, 3.34]], 32);
+        const pointGeo = cachedGeo('king-point', () => new THREE.BoxGeometry(0.16, 0.2, 0.08));
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
-          const spire = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.15, 6), metalMat);
-          spire.position.set(Math.cos(a) * 0.16, 1.56, 0.04 + Math.sin(a) * 0.16);
-          root.add(spire);
+          const point = add(pointGeo);
+          point.position.set(Math.cos(a) * 0.41, 3.72, Math.sin(a) * 0.41);
+          point.rotation.y = -a + Math.PI / 2;
         }
+        addLathe('king-dome', [[0.34, 3.4], [0.31, 3.64], [0.16, 3.84], [0.0, 3.88]], 24);
+        const orb = add(cachedGeo('king-orb', () => new THREE.SphereGeometry(0.12, 14, 12)));
+        orb.position.y = 3.96;
+        const crossV = add(cachedGeo('king-cross-v', () => new THREE.BoxGeometry(0.1, 0.46, 0.1)));
+        crossV.position.y = 4.28;
+        const crossH = add(cachedGeo('king-cross-h', () => new THREE.BoxGeometry(0.34, 0.1, 0.1)));
+        crossH.position.y = 4.34;
 
-        weaponPivot.position.set(0.25, 0.88, 0.16);
-        const scepter = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.75, 10), metalMat);
-        scepter.position.y = 0.25;
-        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), metalMat);
-        orb.position.y = 0.64;
-        weaponPivot.add(scepter, orb);
-      } else if (type === 'k') {
-        addPedestal(0.48, 0.3);
-
-        const throneBack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 1.24, 0.14), mat);
-        throneBack.position.set(0, 0.92, -0.24);
-        throneBack.castShadow = true;
-        root.add(throneBack);
-
-        [-0.31, 0.31].forEach((tx) => {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.38, 0.16), mat);
-          post.position.set(tx, 0.98, -0.24);
-          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 6), metalMat);
-          cap.position.set(tx, 1.74, -0.24);
-          root.add(post, cap);
-        });
-
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.84, 0.44), mat);
-        torso.position.set(0, 0.72, 0.02);
-        torso.castShadow = true;
-        root.add(torso);
-
-        const head = addCarvedFace(root, 1.05);
-        head.position.set(0, 1.32, 0.04);
-
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.18, 12), metalMat);
-        crown.position.set(0, 1.56, 0.04);
-        root.add(crown);
-
-        const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), metalMat);
-        crossV.position.set(0, 1.72, 0.04);
-        const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.04), metalMat);
-        crossH.position.set(0, 1.74, 0.04);
-        root.add(crossV, crossH);
-
-        weaponPivot.position.set(0.26, 0.82, 0.24);
-        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.06), metalMat);
-        const kingBlade = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.78, 0.11), metalMat);
-        kingBlade.position.y = 0.36;
-        kingBlade.castShadow = true;
-        weaponPivot.add(guard, kingBlade);
+        weaponPivot.position.set(0.68, 2.05, 0.6);
         weaponPivot.rotation.z = 0.42;
+        add(cachedGeo('king-guard', () => new THREE.BoxGeometry(0.6, 0.12, 0.15)), metalMat, { parent: weaponPivot });
+        const kingBlade = add(cachedGeo('king-blade', () => new THREE.BoxGeometry(0.16, 1.95, 0.27)), metalMat, { parent: weaponPivot });
+        kingBlade.position.y = 0.9;
       }
 
       root.rotation.y = color === 'w' ? Math.PI : 0;
@@ -1053,7 +990,7 @@
 
     function spawnShatterEffect(worldPos, pieceColor) {
       sfx.playShatter();
-      const mat = pieceColor === 'w' ? whitePieceMat : blackPieceMat;
+      const mat = pieceColor === 'w' ? whiteStonePieceMat : blackStonePieceMat;
 
       for (let i = 0; i < 34; i++) {
         const geo = shardGeometries[i % shardGeometries.length];
