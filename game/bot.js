@@ -1,5 +1,6 @@
 // Wizards Chess — bots.
-// Only one bot for now. More bots = more entries in BOTS with different depth/mistakes.
+// Archie (200) has his own hand-made weaknesses below. The other bots use the
+// thinking engine in engine.js at the strength named by `level` (see WizardEngine.LEVELS).
 
 const BOTS = [
   {
@@ -101,6 +102,163 @@ const BOTS = [
       resign: ["You gave up? But it was getting exciting! Good game.", "Oh! Okay, good game! Rematch?"],
       timeWin: ["Your clock ran out! I guess I win? Good game!"],
       timeLose: ["My clock ran out! I was thinking really hard, I promise."],
+    },
+  },
+  {
+    id: "pip",
+    name: "Pip",
+    title: "Novice Alchemist",
+    group: "Beginner",
+    rating: 400,
+    level: 400,
+    color: "#6fcf97",
+    look: { bg: ["#9fc4a8", "#6f9a7b"], hood: ["#4f9a6a", "#357a50"], hair: "#c9772f" },
+    bookMoves: 2,
+    book: ["e4 e5 Nf3", "e4 e5 Bc4", "d4 d5 Nc3", "e4 c5 Nc3", "e4 e5", "d4 d5", "e4 e6", "c4 e5", "Nf3 d5"],
+    lines: {
+      hello: ["Hi! I mix potions, but chess is way harder to get right.", "Oh hello! Want to play? I've been practising!"],
+      start: ["Okay, let's go!", "Good luck! I'll need it more than you."],
+      capture: ["Ha! Got your {piece}!", "Into my cauldron goes your {piece}!"],
+      lost: ["Hey, my {piece}! I needed that.", "Oops. That {piece} was important, wasn't it?"],
+      lostBig: ["My queen?! That was not part of the recipe!"],
+      check: ["Check! Did that work?", "Check! Bubble bubble!"],
+      checked: ["Eep, my king!", "Uh oh. Where does the king go?"],
+      ahead: ["Ooh, I think I'm winning!"],
+      behind: ["This potion is going badly..."],
+      undo: ["Sure, try again!"],
+      win: ["I won! Best experiment ever!"],
+      lose: ["You got me! Good game!"],
+      draw: ["A draw! Not bad for me."],
+      resign: ["Oh! Good game anyway!"],
+      timeWin: ["Your clock ran out! I win?"],
+      timeLose: ["My clock! I was stirring too slowly."],
+    },
+  },
+  {
+    id: "mabel",
+    name: "Mabel",
+    title: "Hedge Witch",
+    group: "Beginner",
+    rating: 600,
+    level: 600,
+    color: "#f2994a",
+    look: { bg: ["#c9a98a", "#a07e60"], hood: ["#c96f2e", "#9a4f1c"], hair: "#2e2420" },
+    bookMoves: 2,
+    book: ["e4 e5 Nf3 Nc6 Bc4", "d4 d5 Bf4", "e4 c5 Nf3", "e4 e5 Nf3 Nc6", "d4 Nf6", "d4 d5", "e4 e5", "c4 e5", "Nf3 Nf6"],
+    lines: {
+      hello: ["Well met! I play chess in my garden, mostly against the crows.", "Fancy a game? The kettle's on."],
+      start: ["Let's see what you've got, dear.", "Good luck to you!"],
+      capture: ["I'll be taking that {piece}, thank you.", "Your {piece} goes in my basket."],
+      lost: ["Oh, my {piece}! Cheeky.", "Well, I didn't need that {piece}. Probably."],
+      lostBig: ["My queen! The crows never did that to me."],
+      check: ["Check, dear.", "Check! Mind your king."],
+      checked: ["Oh my, check.", "Hm, my king's in a spot of bother."],
+      ahead: ["Things are looking up for me."],
+      behind: ["You're better than the crows, I'll give you that."],
+      undo: ["Take it back, then. I'm feeling generous."],
+      win: ["Checkmate! Off you go, have some tea."],
+      lose: ["Well played! You beat me fair and square."],
+      draw: ["A draw. How very polite of us both."],
+      resign: ["Giving up? Good game, dear."],
+      timeWin: ["Out of time! I'll call that a win."],
+      timeLose: ["My clock ran out. Too much tea."],
+    },
+  },
+  {
+    id: "corwin",
+    name: "Corwin",
+    title: "Rune Scholar",
+    group: "Intermediate",
+    rating: 800,
+    level: 800,
+    color: "#56ccf2",
+    look: { bg: ["#93aecb", "#64819f"], hood: ["#2f6f9a", "#1d4d70"], hair: "#1c1c22" },
+    bookMoves: 3,
+    book: ["e4 e5 Nf3 Nc6 Bb5", "e4 e5 Nf3 Nc6 Bc4", "d4 d5 c4", "e4 c5 Nf3 d6", "e4 e5 Nf3 Nc6", "e4 c5", "d4 d5 c4 e6", "d4 Nf6 c4 e6", "c4 e5", "Nf3 d5"],
+    lines: {
+      hello: ["Greetings. I've studied the old chess runes. Let's test them.", "Ah, a challenger. Shall we?"],
+      start: ["Let the runes decide.", "May the better mind win."],
+      capture: ["Your {piece} is mine. As the runes foretold.", "A {piece}, captured. Interesting."],
+      lost: ["Hm. I didn't read that in the runes.", "My {piece}... a miscalculation."],
+      lostBig: ["My queen! I must have read the runes upside down."],
+      check: ["Check.", "Check. Your move."],
+      checked: ["Check? Let me think.", "Bold. Very bold."],
+      ahead: ["The runes favour me today."],
+      behind: ["You're playing well. I'll need to concentrate."],
+      undo: ["Very well, take it back."],
+      win: ["Checkmate. The runes were right."],
+      lose: ["Checkmate... well played. I have more studying to do."],
+      draw: ["A draw. A fair result."],
+      resign: ["You resign? Good game."],
+      timeWin: ["Your time has run out."],
+      timeLose: ["I thought too long. Your win."],
+    },
+  },
+  {
+    id: "seraphine",
+    name: "Seraphine",
+    title: "Battle Mage",
+    group: "Intermediate",
+    rating: 1000,
+    level: 1000,
+    color: "#eb5757",
+    look: { bg: ["#c59a9a", "#9a6c6c"], hood: ["#b63a3a", "#842424"], hair: "#e2c25a" },
+    bookMoves: 3,
+    book: ["e4 e5 Nf3 Nc6 Bc4", "e4 e5 f4", "d4 d5 c4", "e4 c5 Nf3 Nc6", "e4 e5 Nf3 Nc6 Bc4 Bc5", "e4 c5 Nf3 d6", "d4 Nf6 c4 g6", "d4 d5 c4 c6", "c4 e5 Nc3 Nf6", "Nf3 d5"],
+    lines: {
+      hello: ["Ready for a real fight? I don't go easy.", "A duel! Finally, someone brave."],
+      start: ["Draw your wand. Let's go!", "No mercy. Good luck."],
+      capture: ["Your {piece} falls!", "One less {piece} on your side!"],
+      lost: ["Lucky shot on my {piece}.", "You'll pay for that {piece}."],
+      lostBig: ["My queen?! Now I'm angry."],
+      check: ["Check! Feel the heat.", "Check!"],
+      checked: ["Ha, check? That won't stop me.", "Nice try."],
+      ahead: ["You're falling behind, challenger."],
+      behind: ["Not bad... but I'm not done yet."],
+      undo: ["Fine, a do-over. Make it count."],
+      win: ["Checkmate! Victory is mine!"],
+      lose: ["You beat me... I demand a rematch!"],
+      draw: ["A draw. We'll settle this another day."],
+      resign: ["You surrender? Smart choice."],
+      timeWin: ["Out of time! The duel is mine."],
+      timeLose: ["My clock?! Next time I'll be faster."],
+    },
+  },
+  {
+    id: "aldric",
+    name: "Aldric",
+    title: "Archmage",
+    group: "Advanced",
+    rating: 1900,
+    level: 1900,
+    color: "#f2c94c",
+    look: { bg: ["#7d7a95", "#4f4c66"], hood: ["#2a2350", "#171233"], hair: "#d8d8de", beard: "#e6e6ea" },
+    bookMoves: 4,
+    book: [
+      // as White
+      "e4 e5 Nf3 Nc6 Bb5 a6 Ba4", "e4 e5 Nf3 Nc6 Bb5", "e4 c5 Nf3 d6 d4", "e4 c5 Nf3 Nc6 d4", "e4 e6 d4 d5 Nc3",
+      "e4 c6 d4 d5 Nc3", "d4 d5 c4 e6 Nc3", "d4 d5 c4 c6 Nf3", "d4 Nf6 c4 e6 Nc3", "d4 Nf6 c4 g6 Nc3",
+      // as Black
+      "e4 e5 Nf3 Nc6", "e4 c5 Nf3 d6", "e4 c5 Nf3 Nc6", "e4 e6 d4 d5", "d4 Nf6 c4 e6", "d4 d5 c4 e6", "d4 d5 c4 c6",
+      "c4 e5 Nc3 Nf6", "c4 Nf6", "Nf3 d5 g3 Nf6", "Nf3 Nf6", "e3 e5", "d3 e5", "g3 d5", "Nc3 d5", "f4 d5", "b3 e5",
+    ],
+    lines: {
+      hello: ["Ah. Another student. Sit, and let us see what you have learned.", "I have played this game for three hundred years. Shall we?"],
+      start: ["Begin when you are ready.", "Show me your best."],
+      capture: ["Your {piece} was left unguarded.", "I'll take the {piece}."],
+      lost: ["A fine move. You may have my {piece}.", "Well seen. The {piece} is yours."],
+      lostBig: ["My queen... impressive. Truly."],
+      check: ["Check.", "Check. Choose carefully."],
+      checked: ["Hm. Check.", "A worthy attack."],
+      ahead: ["Every move has a reason. Look for mine."],
+      behind: ["You play well. I am paying attention now."],
+      undo: ["Take it back. Learn from it."],
+      win: ["Checkmate. Study this game, and you will grow.", "Checkmate. Well fought, student."],
+      lose: ["Checkmate. Remarkable. You have earned my respect."],
+      draw: ["A draw. A respectable result against me."],
+      resign: ["Resigning is no shame. Good game."],
+      timeWin: ["Time, too, is a piece on the board."],
+      timeLose: ["Even an archmage can run out of time. Well played."],
     },
   },
 ];
@@ -216,6 +374,15 @@ const BotBrain = (() => {
   function pickMove(chess, bot) {
     const book = bookMove(chess, bot);
     if (book) return book;
+    if (bot.level && typeof WizardEngine !== "undefined") {
+      // earlier positions of this game, so the engine can see repetitions
+      const replay = new Chess();
+      const history = [];
+      for (const san of chess.history()) { history.push(replay.fen()); replay.move(san); }
+      const m = WizardEngine.think(chess.fen(), { ...WizardEngine.LEVELS[bot.level], history });
+      if (m) return chess.moves({ verbose: true }).find((x) => x.from === m.from && x.to === m.to &&
+        (x.promotion || undefined) === m.promotion) || null;
+    }
 
     let moves = orderMoves(chess.moves({ verbose: true }));
     if (bot.randomMove && Math.random() < bot.randomMove) return moves[Math.floor(Math.random() * moves.length)];

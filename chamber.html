@@ -160,6 +160,38 @@
       transform: translateY(1px);
     }
 
+    .strength-pick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e8dec8;
+      background: linear-gradient(180deg, rgba(34, 30, 38, 0.92), rgba(18, 16, 22, 0.95));
+      border: 1px solid rgba(198, 163, 92, 0.45);
+      padding: 5px 8px 5px 15px;
+      border-radius: 3px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .strength-pick.hidden {
+      display: none;
+    }
+
+    .strength-pick select {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f0cb7b;
+      background: rgba(10, 9, 14, 0.9);
+      border: 1px solid rgba(198, 163, 92, 0.45);
+      border-radius: 3px;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
     .legend {
       background: rgba(14, 13, 18, 0.82);
       border: 1px solid rgba(198, 163, 92, 0.3);
@@ -255,6 +287,17 @@
         <button id="btn-menu">Main Menu</button>
         <button id="btn-new">New Match</button>
         <button id="btn-mode">Mode: vs Enchanted AI</button>
+        <label class="strength-pick" id="strength-wrap" title="How strong the Obsidian AI plays">
+          AI Strength
+          <select id="ai-strength">
+            <option value="200">200</option>
+            <option value="400">400</option>
+            <option value="600">600</option>
+            <option value="800">800</option>
+            <option value="1000">1000</option>
+            <option value="1900">1900</option>
+          </select>
+        </label>
         <button id="btn-camera">Reset Camera</button>
         <button id="btn-sound">Sound: ON</button>
       </div>
@@ -274,6 +317,7 @@
 
   <!-- Three.js r160 + OrbitControls as one classic script, so the page also works opened from disk -->
   <script src="vendor/three-r160/three.bundle.js"></script>
+  <script src="game/engine.js"></script>
 
   <script type="module">
     const { THREE, OrbitControls } = window;
@@ -1115,7 +1159,30 @@
         this.captured = { w: 0, b: 0 };
         this.halfmoveClock = 0;
         this.positionCounts = new Map();
+        this.fenHistory = [];
         this.recordPosition();
+      }
+
+      // The position in standard FEN form, for the thinking engine.
+      toFen() {
+        let rows = [];
+        for (let r = 0; r < 8; r++) {
+          let row = '';
+          let empty = 0;
+          for (let c = 0; c < 8; c++) {
+            const p = this.board[r][c];
+            if (!p) { empty++; continue; }
+            if (empty) { row += empty; empty = 0; }
+            row += p.color === 'w' ? p.type.toUpperCase() : p.type;
+          }
+          if (empty) row += empty;
+          rows.push(row);
+        }
+        const rights = this.getPositionKey().split('|')[2];
+        const ep = this.enPassantTarget
+          ? 'abcdefgh'[this.enPassantTarget.col] + (8 - this.enPassantTarget.row)
+          : '-';
+        return `${rows.join('/')} ${this.turn} ${rights} ${ep} ${this.halfmoveClock} 1`;
       }
 
       getPositionKey(board = this.board, turn = this.turn, epTarget = this.enPassantTarget) {
@@ -1154,6 +1221,7 @@
       }
 
       recordPosition() {
+        this.fenHistory.push(this.toFen());
         const key = this.getPositionKey();
         const count = (this.positionCounts.get(key) || 0) + 1;
         this.positionCounts.set(key, count);
@@ -1484,79 +1552,31 @@
     // =========================================================================
     // 7. ENCHANTED AI OPPONENT (Fix #4: Stalemate scores 0, not a win)
     // =========================================================================
-    const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+    // The thinking itself lives in game/engine.js (shared with Play Bots).
+    // Strength is a rough rating: 200 is a total beginner, 1900 a strong club player.
+    const AI_LEVELS = [200, 400, 600, 800, 1000, 1900];
+    let aiLevel = Number(localStorage.getItem('wc.chamberStrength')) || 1900;
+    if (!AI_LEVELS.includes(aiLevel)) aiLevel = 1900;
 
     function computeBestAIMove(engine) {
-      const moves = engine.getAllLegalMoves('b');
-      if (moves.length === 0) return null;
-
-      moves.sort((a, b) => (b.capture ? 1 : 0) - (a.capture ? 1 : 0));
-
-      let bestScore = -Infinity;
-      let bestMove = moves[0];
-
-      function minimax(simBoard, depth, alpha, beta, maximizing) {
-        if (depth === 0) {
-          let s = 0;
-          for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 8; c++) {
-              const p = simBoard[r][c];
-              if (!p) continue;
-              const centerBonus = (7 - (Math.abs(3.5 - r) + Math.abs(3.5 - c))) * 4;
-              const v = PIECE_VALUES[p.type] + centerBonus;
-              s += p.color === 'b' ? v : -v;
-            }
-          }
-          return s;
-        }
-
-        // Legal moves are checked one at a time as they are searched, so alpha-beta
-        // cutoffs skip the expensive legality test for moves that are never reached.
-        const color = maximizing ? 'b' : 'w';
-        let best = maximizing ? -Infinity : Infinity;
-        let anyLegal = false;
-        search:
-        for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            if (simBoard[r][c]?.color !== color) continue;
-            for (const m of engine.getPseudoMoves(simBoard, r, c, null)) {
-              const nextB = engine.simulateMove(simBoard, m);
-              if (engine.isKingInCheck(nextB, color)) continue;
-              anyLegal = true;
-              const ev = minimax(nextB, depth - 1, alpha, beta, !maximizing);
-              if (maximizing) {
-                best = Math.max(best, ev);
-                alpha = Math.max(alpha, ev);
-              } else {
-                best = Math.min(best, ev);
-                beta = Math.min(beta, ev);
-              }
-              if (beta <= alpha) break search;
-            }
-          }
-        }
-
-        // Terminal checkmate or stalemate (0 draw score, never a win)
-        if (!anyLegal) {
-          if (engine.isKingInCheck(simBoard, color)) {
-            return maximizing ? -19000 - depth * 100 : 19000 + depth * 100;
-          }
-          return 0;
-        }
-        return best;
-      }
-
-      for (const m of moves) {
-        if (m.promotion) m.promoChoice = 'q';
-        const nextB = engine.simulateMove(engine.board, m);
-        const score = minimax(nextB, 2, -Infinity, Infinity, false) + (Math.random() - 0.5) * 8;
-        if (score > bestScore) {
-          bestScore = score;
-          bestMove = m;
+      const legal = engine.getAllLegalMoves('b');
+      if (legal.length === 0) return null;
+      const fen = engine.toFen();
+      const history = engine.fenHistory.slice(0, -1);
+      const pick = WizardEngine.think(fen, { ...WizardEngine.LEVELS[aiLevel], history });
+      if (pick) {
+        const fc = pick.from.charCodeAt(0) - 97, fr = 8 - Number(pick.from[1]);
+        const tc = pick.to.charCodeAt(0) - 97, tr = 8 - Number(pick.to[1]);
+        const m = legal.find((x) => x.from.r === fr && x.from.c === fc && x.to.r === tr && x.to.c === tc);
+        if (m) {
+          if (m.promotion) m.promoChoice = pick.promotion || 'q';
+          return m;
         }
       }
-
-      return bestMove;
+      // should never happen, but never leave the AI without a move
+      const m = legal[Math.floor(Math.random() * legal.length)];
+      if (m.promotion) m.promoChoice = 'q';
+      return m;
     }
 
     // =========================================================================
@@ -1973,7 +1993,17 @@
     document.getElementById('btn-mode').addEventListener('click', (e) => {
       vsAI = !vsAI;
       e.target.textContent = vsAI ? 'Mode: vs Enchanted AI' : 'Mode: 2-Player Local';
+      document.getElementById('strength-wrap').classList.toggle('hidden', !vsAI);
       startNewMatch();
+    });
+
+    // AI strength: applies from the AI's next move, remembered for next time
+    const strengthSelect = document.getElementById('ai-strength');
+    strengthSelect.value = String(aiLevel);
+    strengthSelect.addEventListener('change', () => {
+      aiLevel = Number(strengthSelect.value);
+      localStorage.setItem('wc.chamberStrength', String(aiLevel));
+      strengthSelect.blur();
     });
 
     document.getElementById('btn-camera').addEventListener('click', () => {
