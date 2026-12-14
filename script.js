@@ -103,6 +103,7 @@ flyout.addEventListener("click", (e) => {
   if (!opt) return;
   // Screens that exist so far:
   if (opt.dataset.label === "Play Bot") { window.location.href = "play-bot.html"; return; }
+  if (opt.dataset.label === "Enchanted Chamber") { window.location.href = "chamber.html"; return; }
   if (opt.dataset.label === "Graphics") { hideFlyout(); openGraphics(); return; }
   showToast(`${opt.dataset.label} — coming soon`);
 });
