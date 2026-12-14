@@ -1,6 +1,28 @@
-// Title screen menu. Nothing is playable yet: buttons just say "coming soon".
-// Later, swap showToast(...) for whatever screen each option should open.
+// Title screen menu. Every option opens its screen: most run on the Play Bots board
+// (play-bot.html?mode=...), handled by game/modes.js.
 // The hover options for each menu item live in submenus.js.
+
+// Which screen each flyout option opens: "Menu/Option" or just "Option".
+const ROUTES = {
+  "Play Online": "online", "Play Bot": "play-bot.html", "Enchanted Chamber": "chamber.html", "Play a Friend": "friend",
+  "Daily Puzzle": "daily", "Puzzle Rush": "rush", "Puzzle Battle": "battle",
+  "Endgames": "endgames", "Tactics Drills": "drills",
+  "Lessons": "lessons", "Rules of Chess": "rules", "Strategy": "strategy",
+  "Opening Trainer": "trainer", "Popular Openings": "openings",
+  "Upcoming": "upcoming", "Arena": "arena", "Knockout": "knockout",
+  "Leaderboard/Global": "global", "Leaderboard/Friends": "friends-board", "Leaderboard/This Week": "week",
+  "Friends List": "friends", "Add Friend": "add-friend", "Challenges": "challenges",
+  "Spells": "spells", "Piece Skins": "skins", "Board Themes": "themes",
+  "My Profile": "profile", "Stats": "stats", "Game History": "history",
+  "Gameplay": "gameplay", "Sound": "sound",
+  "How to Play": "howto", "FAQ": "faq", "Report a Bug": "bug",
+};
+function go(menu, label) {
+  const r = ROUTES[`${menu}/${label}`] || ROUTES[label];
+  if (!r) return false;
+  window.location.href = r.endsWith(".html") ? r : `play-bot.html?mode=${r}`;
+  return true;
+}
 
 // ---------- Toast ----------
 const toast = document.getElementById("toast");
@@ -101,11 +123,9 @@ document.addEventListener("keydown", (e) => {
 flyout.addEventListener("click", (e) => {
   const opt = e.target.closest(".flyout-item, .flyout-featured");
   if (!opt) return;
-  // Screens that exist so far:
-  if (opt.dataset.label === "Play Bot") { window.location.href = "play-bot.html"; return; }
-  if (opt.dataset.label === "Enchanted Chamber") { window.location.href = "chamber.html"; return; }
   if (opt.dataset.label === "Graphics") { hideFlyout(); openGraphics(); return; }
-  showToast(`${opt.dataset.label} — coming soon`);
+  const menu = activeItem ? activeItem.dataset.action : "";
+  if (!go(menu, opt.dataset.label)) showToast(opt.dataset.label);
 });
 
 // ---------- Settings → Graphics (saved, used by the 3D game) ----------
@@ -122,9 +142,66 @@ gfxDialog.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") gfxDialog.classList.add("hidden"); });
 
-// ---------- Clicks on the main menu ----------
-document.querySelectorAll("[data-action]").forEach((btn) => {
+// ---------- Clicks on the main menu: open that menu's main option ----------
+document.querySelectorAll(".menu-item[data-action]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    showToast(`${btn.dataset.action} — coming soon`);
+    const name = btn.dataset.action;
+    if (name === "Play") { window.location.href = "play-bot.html"; return; }
+    const menu = SUBMENUS[name];
+    if (menu) go(name, menu.items[0][0]);
   });
 });
+
+// ---------- Sign Up / Log In: your wizard name and starting rating (saved on this computer) ----------
+const accDialog = document.getElementById("acc-dialog");
+function renderAccount() {
+  const box = document.querySelector(".menu-account");
+  if (WCStore.signedIn()) {
+    const p = WCStore.profile();
+    box.innerHTML = `<button class="acc-card" id="acc-card" title="My Profile"><span class="acc-ico">♚&#xFE0E;</span>
+      <span class="acc-text"><strong></strong><small>Rating ${p.rating}</small></span></button>
+      <button class="pill pill-dark" id="acc-out">Log Out</button>`;
+    box.querySelector("strong").textContent = p.name;
+    document.getElementById("acc-card").onclick = () => go("Profile", "My Profile");
+    document.getElementById("acc-out").onclick = () => { localStorage.setItem("wc.lastName", p.name); WCStore.setProfile({ name: "" }); renderAccount(); showToast("Logged out"); };
+  } else {
+    box.innerHTML = `<button class="pill pill-green" id="acc-signup">Sign Up</button><button class="pill pill-dark" id="acc-login">Log In</button>`;
+    document.getElementById("acc-signup").onclick = () => openAccount("signup");
+    document.getElementById("acc-login").onclick = () => openAccount("login");
+  }
+}
+function openAccount(kind) {
+  const signup = kind === "signup";
+  document.getElementById("acc-title").textContent = signup ? "Create your wizard" : "Welcome back";
+  document.getElementById("acc-level").classList.toggle("hidden", !signup);
+  document.getElementById("acc-go").textContent = signup ? "Sign Up" : "Log In";
+  document.getElementById("acc-msg").textContent = signup ? "" : "Your games, rating and puzzles are saved on this computer.";
+  const input = document.getElementById("acc-name");
+  input.value = signup ? "" : localStorage.getItem("wc.lastName") || "";
+  accDialog.dataset.kind = kind;
+  accDialog.classList.remove("hidden");
+  input.focus();
+}
+function submitAccount() {
+  const name = document.getElementById("acc-name").value.trim().slice(0, 24);
+  if (!name) { document.getElementById("acc-msg").textContent = "Pick a wizard name first."; return; }
+  const p = { name };
+  if (accDialog.dataset.kind === "signup") {
+    const lvl = accDialog.querySelector("[data-level].active");
+    p.rating = Number(lvl ? lvl.dataset.level : 400);
+    if (!WCStore.games().length) p.puzzleRating = p.rating;
+  }
+  WCStore.setProfile(p);
+  accDialog.classList.add("hidden");
+  renderAccount();
+  showToast(accDialog.dataset.kind === "signup" ? `Welcome, ${name}!` : `Welcome back, ${name}!`);
+}
+accDialog.addEventListener("click", (e) => {
+  const lvl = e.target.closest("[data-level]");
+  if (lvl) { accDialog.querySelectorAll("[data-level]").forEach((b) => b.classList.toggle("active", b === lvl)); return; }
+  if (e.target.id === "acc-go") return submitAccount();
+  if (e.target === accDialog || e.target.id === "acc-cancel") accDialog.classList.add("hidden");
+});
+document.getElementById("acc-name").addEventListener("keydown", (e) => { if (e.key === "Enter") submitAccount(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") accDialog.classList.add("hidden"); });
+renderAccount();

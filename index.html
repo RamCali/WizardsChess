@@ -75,6 +75,22 @@
     </div>
   </div>
 
+  <div class="dialog-wrap hidden" id="acc-dialog">
+    <div class="dialog" role="dialog" aria-labelledby="acc-title">
+      <h2 id="acc-title">Create your wizard</h2>
+      <input class="acc-input" id="acc-name" maxlength="24" placeholder="Wizard name" autocomplete="off" />
+      <div class="gfx-options" id="acc-level">
+        <button data-level="400" class="active"><strong>New to chess</strong><small>Start at 400</small></button>
+        <button data-level="800"><strong>I know the basics</strong><small>Start at 800</small></button>
+        <button data-level="1200"><strong>I play a lot</strong><small>Start at 1200</small></button>
+      </div>
+      <p class="acc-msg" id="acc-msg"></p>
+      <button class="dialog-done" id="acc-go">Sign Up</button>
+      <button class="acc-cancel" id="acc-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="game/store.js"></script>
   <script src="art.js"></script>
   <script src="vendor/three.min.js"></script>
   <script src="vendor/OrbitControls.js"></script>

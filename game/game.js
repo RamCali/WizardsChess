@@ -17,7 +17,9 @@
   // ---------- State ----------
   const board = new Board3D($("#stage"));
   board.setGraphics(localStorage.getItem("wc.graphics") || "simple"); // chosen in Settings on the title screen
-  board.enableArcane(); // the Slab of Whispering Obsidian: bronze vs frost-glass
+  // Spellbook → Board Themes: the Slab of Whispering Obsidian (default) or the plain torch-lit board
+  if (localStorage.getItem("wc.theme") !== "chamber") board.enableArcane();
+  else board.setPieceStyle(localStorage.getItem("wc.skin") === "classic" ? "classic" : "figures");
   let chess = new Chess();
   let bot = BOTS[0];
   let colorChoice = "w";
@@ -27,10 +29,28 @@
   let busy = false;
   let over = true;
   let timeMin = 0;           // 0 = no timer
+  let userTime = 0, userInc = 0; // what you picked on the options screen (modes can set their own)
   let takebacks = true;
   let switchSides = false;   // rematch with the other color
   let incSec = 0;            // bonus seconds added after each move
   let showRatings = true, showLegal = true, hints = false, botChat = true, soundOn = true, coords = true;
+  // defaults chosen in Settings → Gameplay / Sound on the title screen
+  const PREFS = (() => { try { return JSON.parse(localStorage.getItem("wc.prefs") || "{}"); } catch (e) { return {}; } })();
+  if ("takebacks" in PREFS) takebacks = PREFS.takebacks;
+  if ("ratings" in PREFS) showRatings = PREFS.ratings;
+  if ("legal" in PREFS) showLegal = PREFS.legal;
+  if ("hints" in PREFS) hints = PREFS.hints;
+  if ("chat" in PREFS) botChat = PREFS.chat;
+  if ("sound" in PREFS) soundOn = PREFS.sound;
+  if ("coords" in PREFS) coords = PREFS.coords;
+  // A game mode (puzzles, lessons, a friend...) can change how a game runs. See WCGame.start below.
+  // cfg: { fen, you, opponent: "bot" | "human" | "none", top: {name, rating, avatar}, bottom: {name},
+  //        reply(chess) -> SAN or null (scripted opponent moves; null = let the bot play),
+  //        judge(move, chess) -> "ok" | "wrong" | "done" (checks your moves, for puzzles and lessons),
+  //        onEnd(info) -> optional {title, sub, icon, nextLabel}, next(), back(), record: false keeps it out of the game history,
+  //        noEval, noUndo, noResign, noMarch }
+  let cfg = {};
+  let seat = "w"; // the color shown at the bottom of the panel (you; with a friend, whoever started at the bottom)
   // sounds that respect the Sound effects option
   const sfx = new Proxy(Sounds, { get: (t, k) => (soundOn ? t[k] : () => {}) });
   let clocks = { w: 0, b: 0 }; // ms left per color
@@ -111,7 +131,7 @@
   $("#time-pick").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-min]");
     if (!btn) return;
-    timeMin = Number(btn.dataset.min);
+    timeMin = userTime = Number(btn.dataset.min);
     document.querySelectorAll("#time-pick button").forEach((b) => b.classList.toggle("active", b === btn));
   });
   $("#opt-takebacks").addEventListener("change", (e) => { takebacks = e.target.checked; });
@@ -119,7 +139,7 @@
   $("#inc-pick").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-inc]");
     if (!btn) return;
-    incSec = Number(btn.dataset.inc);
+    incSec = userInc = Number(btn.dataset.inc);
     document.querySelectorAll("#inc-pick button").forEach((b) => b.classList.toggle("active", b === btn));
   });
   const opt = (id, set) => $(id).addEventListener("change", (e) => set(e.target.checked));
@@ -133,7 +153,7 @@
   $("#play-btn").addEventListener("click", startGame);
 
   function showView(id) {
-    ["setup", "options", "ingame"].forEach((v) => $("#" + v).classList.toggle("hidden", v !== id));
+    document.querySelectorAll(".panel > .view").forEach((v) => v.classList.toggle("hidden", v.id !== id));
   }
 
   // ---------- Game start ----------
@@ -141,43 +161,45 @@
     gameId++;
     const myGame = gameId;
     $("#result").classList.add("hidden");
-    chess = new Chess();
-    you = rematch && switchSides ? (you === "w" ? "b" : "w")
+    chess = cfg.fen ? new Chess(cfg.fen) : new Chess();
+    you = cfg.you ? cfg.you : rematch && switchSides ? (seat === "w" ? "b" : "w")
       : colorChoice === "r" ? (Math.random() < 0.5 ? "w" : "b") : colorChoice;
+    if (cfg.opponent === "human" && !cfg.you) you = rematch && switchSides ? (seat === "w" ? "b" : "w") : "w";
+    seat = cfg.seat || you;
+    if (cfg.opponent === "human") you = chess.turn();
     selected = null; legal = [];
     viewPly = null; $("#history-note").classList.add("hidden");
-    $("#eval-bar").classList.remove("hidden");
+    $("#eval-bar").classList.toggle("hidden", !!cfg.noEval);
     $("#topview-btn").classList.remove("hidden");
-    $("#eval-bar").classList.toggle("flip", you === "b");
+    $("#eval-bar").classList.toggle("flip", seat === "b");
     setEval(0);
     board.setSelection(null);
     board.setCheck(null);
-    await board.marchHome();   // banished pieces rise from the quicksilver and march home, then bow
+    if (!cfg.noMarch && board.marchHome) await board.marchHome();   // banished pieces rise from the quicksilver and march home, then bow
     if (myGame !== gameId) return;
-    board.awaken();
+    if (board.awaken) board.awaken();
     board.setPosition(chess);
     board.setLastMove(null);
     board.setCheck(null);
     board.setSelection(null);
 
-    $("#bot-avatar").innerHTML = avatarSVG(bot);
-    $("#bot-name").textContent = bot.name;
-    $("#bot-rating").textContent = `(${bot.rating})`;
+    renderPlayers();
     resetResign();
     clocks = { w: timeMin * 60000, b: timeMin * 60000 };
     lastTick = performance.now();
     $("#clock-bot").classList.toggle("hidden", !timeMin);
     $("#clock-you").classList.toggle("hidden", !timeMin);
-    $("#undo-btn").classList.toggle("hidden", !takebacks);
-    $("#hint-btn").classList.toggle("hidden", !hints);
-    $("#bot-bubble").classList.toggle("hidden", !botChat);
+    $("#undo-btn").classList.toggle("hidden", !takebacks || !!cfg.noUndo);
+    $("#hint-btn").classList.toggle("hidden", !!cfg.noHint || (!hints && !cfg.hints));
+    $("#resign-btn").classList.toggle("hidden", !!cfg.noResign);
+    $("#bot-bubble").classList.toggle("hidden", !botChat && !cfg.coach);
     board.setCoords(coords);
     renderClocks();
     showView("ingame");
     lastLine = {};
     moveTags = [];
     board.clearBadge();
-    say(line("start"));
+    say(cfg.intro !== undefined ? cfg.intro : line("start"));
     renderMoves();
     renderCaptured();
 
@@ -185,10 +207,20 @@
     over = false;
     lowWarned = false;
     sfx.start();
-    await board.setOrientation(you);
+    await board.setOrientation(seat);
     if (myGame !== gameId) return;
-    if (you === "b") botTurn();
+    if (cfg.onStart) cfg.onStart();
+    if (chess.turn() !== you) botTurn();
     else { busy = false; updateStatus(); }
+  }
+
+  // the two player rows: the bot (or friend) on top, you at the bottom
+  function renderPlayers() {
+    const top = cfg.top || { name: bot.name, rating: bot.rating, avatar: avatarSVG(bot) };
+    $("#bot-avatar").innerHTML = top.avatar || avatarSVG(bot);
+    $("#bot-name").textContent = top.name;
+    $("#bot-rating").textContent = top.rating ? `(${top.rating})` : "";
+    $("#you-name").textContent = (cfg.bottom && cfg.bottom.name) || "You";
   }
 
   // ---------- Clicking the board ----------
@@ -292,7 +324,7 @@
     if (m) m.fenBefore = fenBefore;
     if (!m) { busy = false; return; }
     // start rating right away so the badge is ready when the piece lands
-    if (showRatings && m.color === you) m.rating = reviewMove(m, chess.history().length - 1);
+    if (showRatings && !cfg.judge && cfg.opponent !== "human" && m.color === you) m.rating = reviewMove(m, chess.history().length - 1);
     updateStatus();
     if (viewPly !== null) goLive();
     await board.animateMove(m);
@@ -311,18 +343,44 @@
     else sfx.move();
   }
 
-  function afterMove(m) {
+  async function afterMove(m) {
     moveSound(m);
-    if (showRatings && m.color === you && m.fenBefore) rateMove(m, chess.history().length - 1);
+    if (m.rating && m.color === you && m.fenBefore) rateMove(m, chess.history().length - 1);
     if (timeMin && incSec) { clocks[m.color] += incSec * 1000; renderClocks(); }
     board.setLastMove(m.from, m.to);
     board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
     renderMoves();
     renderCaptured();
     requestEval();
-    react(m);
+    if (!cfg.coach) react(m);
+
+    // puzzles and lessons check your moves
+    if (cfg.judge && m.color === you) {
+      const myGame = gameId;
+      const verdict = cfg.judge(m, chess);
+      if (verdict === "wrong") {
+        await wait(650);
+        if (myGame !== gameId) return;
+        chess.undo();
+        await board.animateUndo(m);
+        if (myGame !== gameId) return;
+        const last = chess.history({ verbose: true }).pop();
+        board.setLastMove(last ? last.from : null, last ? last.to : null);
+        board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
+        renderMoves(); renderCaptured();
+        busy = false; updateStatus();
+        return;
+      }
+      if (verdict === "done") return endGame("done");
+    }
 
     if (chess.game_over()) return endGame();
+    if (cfg.opponent === "human") {
+      you = chess.turn();
+      if (cfg.autoFlip) await board.setOrientation(you);
+      busy = false; updateStatus();
+      return;
+    }
     if (chess.turn() !== you) botTurn();
     else { busy = false; updateStatus(); }
   }
@@ -332,7 +390,11 @@
     busy = true;
     updateStatus(true);
     // think while a short natural pause runs
-    const [m] = await Promise.all([thinkMove(), wait(450 + Math.random() * 550)]);
+    const scripted = cfg.reply ? cfg.reply(chess) : null;
+    let m = scripted && chess.moves({ verbose: true }).find((x) => x.san === scripted);
+    if (m) await wait(cfg.replyDelay ?? 500);
+    else if (cfg.opponent === "none") { busy = false; updateStatus(); return; }
+    else [m] = await Promise.all([thinkMove(), wait(450 + Math.random() * 550)]);
     if (myGame !== gameId || over || !m) return;
     await playMove({ from: m.from, to: m.to, promotion: m.promotion });
   }
@@ -350,7 +412,7 @@
   const NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
   function say(text) {
-    if (!botChat) return;
+    if ((!botChat && !cfg.coach) || (cfg.opponent === "human" && !cfg.coach)) return;
     $("#bot-bubble").textContent = text || "";
     if (text) quietCount = 0;
   }
@@ -461,7 +523,7 @@
     return new Promise((resolve) => {
       const id = ++thinkId;
       thinking[id] = resolve;
-      thinker.postMessage({ id, botId: bot.id, moves: chess.history() });
+      thinker.postMessage({ id, botId: bot.id, moves: chess.history(), fen: chess.header().FEN });
     });
   }
 
@@ -485,14 +547,19 @@
     renderClocks();
     if (over) return;
     prepareReview();
-    if (thinking || chess.turn() !== you) { botEl.textContent = "Thinking…"; botEl.classList.add("thinking"); }
-    else { youEl.textContent = "Your move"; youEl.classList.add("turn"); }
+    if (cfg.opponent === "human") {
+      const el = chess.turn() === seat ? youEl : botEl;
+      el.textContent = chess.turn() === "w" ? "White to move" : "Black to move"; el.classList.add("turn");
+      return;
+    }
+    if (thinking || chess.turn() !== you) { botEl.textContent = cfg.opponent === "none" ? "" : "Thinking…"; botEl.classList.add("thinking"); }
+    else { youEl.textContent = cfg.yourTurnText || "Your move"; youEl.classList.add("turn"); }
   }
 
   function renderMoves() {
     const h = chess.history();
     const el = $("#moves");
-    if (!h.length) { el.innerHTML = `<div class="moves-empty">Make your first move!</div>`; return; }
+    if (!h.length) { el.innerHTML = `<div class="moves-empty">${cfg.emptyText || "Make your first move!"}</div>`; return; }
     let html = "";
     for (let i = 0; i < h.length; i += 2) {
       const cur = viewPly === null ? h.length - 1 : viewPly - 1;
@@ -516,7 +583,7 @@
     if (n >= h.length) return goLive();
     n = Math.max(0, n);
     viewPly = n;
-    const past = new Chess();
+    const past = new Chess(chess.header().FEN || undefined);
     h.slice(0, n).forEach((m) => past.move(m.san));
     deselect();
     board.clearBadge();
@@ -577,7 +644,7 @@
   const ACC = { brilliant: 100, great: 100, best: 100, book: 100, excellent: 92, good: 80, inaccuracy: 55, miss: 35, mistake: 30, blunder: 5 };
   function renderReview() {
     const el = $("#result-review");
-    const mine = moveTags.filter((k, i) => k && (i % 2 === 0) === (you === "w"));
+    const mine = moveTags.filter((k, i) => k && (i % 2 === 0) === (seat === "w"));
     if (!showRatings || !mine.length) { el.classList.add("hidden"); return; }
     const acc = mine.reduce((s, k) => s + (ACC[k] ?? 70), 0) / mine.length;
     const order = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "miss", "blunder"];
@@ -599,8 +666,8 @@
       return list.sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((t) => GLYPH[t] + "︎").join("") +
         (adv > 0 ? `<span class="adv">+${adv}</span>` : "");
     };
-    const botSide = you === "w" ? "b" : "w";
-    $("#cap-you").innerHTML = show(taken[you], you);
+    const botSide = seat === "w" ? "b" : "w";
+    $("#cap-you").innerHTML = show(taken[seat], seat);
     $("#cap-bot").innerHTML = show(taken[botSide], botSide);
   }
 
@@ -614,8 +681,8 @@
 
   function renderClocks() {
     if (!timeMin) return;
-    const botSide = you === "w" ? "b" : "w";
-    [["#clock-you", you], ["#clock-bot", botSide]].forEach(([id, c]) => {
+    const botSide = seat === "w" ? "b" : "w";
+    [["#clock-you", seat], ["#clock-bot", botSide]].forEach(([id, c]) => {
       const el = $(id);
       el.textContent = fmt(clocks[c]);
       el.classList.toggle("running", !over && chess.turn() === c);
@@ -637,7 +704,8 @@
 
   // ---------- Takebacks ----------
   function canUndo() {
-    if (!takebacks || over || busy || chess.turn() !== you) return false;
+    if (!takebacks || cfg.noUndo || over || busy || chess.turn() !== you) return false;
+    if (cfg.opponent === "human") return chess.history().length > 0;
     return chess.history({ verbose: true }).some((m) => m.color === you);
   }
 
@@ -668,6 +736,14 @@
     updateButtons();
     // undo the bot's reply and your move, so it's your turn again
     let undoneMine = false;
+    if (cfg.opponent === "human") {  // with a friend: take back just the last move
+      const m = chess.undo();
+      await board.animateUndo(m);
+      sfx.move();
+      if (myGame !== gameId) return;
+      you = chess.turn();
+      undoneMine = true;
+    }
     while (!undoneMine || chess.turn() !== you) {
       const m = chess.undo();
       if (!m) break;
@@ -683,7 +759,7 @@
     board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
     renderMoves();
     renderCaptured();
-    say(line("undo"));
+    if (!cfg.coach && cfg.opponent !== "human") say(line("undo"));
     busy = false;
     updateStatus();
   });
@@ -719,8 +795,12 @@
     endGame("resign");
   });
 
-  $("#rematch-btn").addEventListener("click", (e) => startGame(e, true));
+  $("#rematch-btn").addEventListener("click", (e) => {
+    if (cfg.next) { $("#result").classList.add("hidden"); return cfg.next(); }
+    startGame(e, true);
+  });
   $("#newbot-btn").addEventListener("click", () => {
+    if (cfg.back) { stopGame(); $("#result").classList.add("hidden"); return cfg.back(); }
     gameId++;
     over = true;
     $("#result").classList.add("hidden");
@@ -743,22 +823,66 @@
     setTimeout(() => sfx.end(), 350);
     busy = false;
     updateStatus();
+    const top = cfg.top || { name: bot.name, rating: bot.rating, avatar: avatarSVG(bot) };
+    const human = cfg.opponent === "human";
+    const botName = top.name;
+    const youName = (cfg.bottom && cfg.bottom.name) || "You";
+    const topIcon = top.avatar || avatarSVG(bot);
+    // who won, from the bottom player's side: "win" | "loss" | "draw"
+    let outcome = "draw";
+    if (reason === "time") outcome = chess.turn() === seat ? "loss" : "win";
+    else if (reason === "resign") outcome = you === seat ? "loss" : "win";
+    else if (reason === "done") outcome = "win";
+    else if (chess.in_checkmate()) outcome = chess.turn() === seat ? "loss" : "win";
+    if (chess.in_checkmate() && board.kingFalls) board.kingFalls(kingSquare(chess.turn()));
+    const info = { reason, outcome, chess, you: seat, moves: chess.history(), fen: chess.header().FEN || null };
+    if (cfg.record !== false && reason !== "done") WCStore.addGame({
+      mode: cfg.modeName || "Play Bots", opponent: botName, rating: top.rating || null,
+      you: seat, result: outcome, reason: reason || (chess.in_checkmate() ? "checkmate" : "draw"),
+      moves: chess.history(), fen: info.fen, rated: cfg.rated !== false && !human,
+    });
+    const custom = cfg.onEnd ? cfg.onEnd(info) : null;
+    $("#rematch-btn").textContent = (custom && custom.nextLabel) || cfg.nextLabel || "Rematch";
+    $("#newbot-btn").textContent = cfg.backLabel || "New Game";
+    $("#result-review").classList.add("hidden");
+    if (custom) {
+      $("#result-title").textContent = custom.title || "";
+      $("#result-sub").textContent = custom.sub || "";
+      $("#result-icon").innerHTML = custom.icon || (outcome === "win" ? TROPHY : topIcon);
+      if (custom.say !== undefined) say(custom.say);
+      if (!cfg.judge) renderReview();
+      if (custom.noOverlay) return;
+      setTimeout(() => $("#result").classList.remove("hidden"), custom.delay ?? 700);
+      return;
+    }
+    if (human) {
+      let t, s;
+      const nameOf = (c) => (c === seat ? youName : botName);
+      const other = (c) => (c === "w" ? "b" : "w");
+      if (reason === "time") { t = `${nameOf(other(chess.turn()))} won`; s = "on time"; }
+      else if (reason === "resign") { t = `${nameOf(other(you))} won`; s = `${nameOf(you)} resigned.`; }
+      else if (chess.in_checkmate()) { t = `${nameOf(other(chess.turn()))} won`; s = "by checkmate"; }
+      if (t) {
+        $("#result-title").textContent = t; $("#result-sub").textContent = s; $("#result-icon").innerHTML = TROPHY;
+        setTimeout(() => $("#result").classList.remove("hidden"), 700);
+        return;
+      }
+    }
     let title, sub, icon;
     if (reason === "time") {
-      const youWon = chess.turn() !== you;
-      title = youWon ? "You won!" : `${bot.name} won`;
+      const youWon = chess.turn() !== seat;
+      title = youWon ? "You won!" : `${botName} won`;
       sub = "on time";
-      icon = youWon ? TROPHY : avatarSVG(bot);
+      icon = youWon ? TROPHY : topIcon;
       say(line(youWon ? "timeLose" : "timeWin"));
     } else if (reason === "resign") {
-      title = `${bot.name} won`; sub = "You resigned."; icon = avatarSVG(bot);
+      title = `${botName} won`; sub = "You resigned."; icon = topIcon;
       say(line("resign"));
     } else if (chess.in_checkmate()) {
-      board.kingFalls(kingSquare(chess.turn()));
-      const youWon = chess.turn() !== you;
-      title = youWon ? "You won!" : `${bot.name} won`;
+      const youWon = chess.turn() !== seat;
+      title = youWon ? "You won!" : `${botName} won`;
       sub = "by checkmate";
-      icon = youWon ? TROPHY : avatarSVG(bot);
+      icon = youWon ? TROPHY : topIcon;
       say(line(youWon ? "lose" : "win"));
     } else {
       title = "Draw";
@@ -775,4 +899,65 @@
     renderReview();
     setTimeout(() => $("#result").classList.remove("hidden"), 700);
   }
+
+  // ---------- For the other game modes (modes.js) ----------
+  function stopGame() {
+    gameId++;
+    over = true; busy = false;
+    deselect();
+    $("#result").classList.add("hidden");
+    $("#eval-bar").classList.add("hidden");
+    $("#topview-btn").classList.add("hidden");
+    viewPly = null; $("#history-note").classList.add("hidden");
+  }
+
+  window.WCGame = {
+    board, BOTS, avatarSVG, showView, say,
+    get chess() { return chess; },
+    get over() { return over; },
+    get turnIsYours() { return !over && !busy && chess.turn() === you; },
+    // start a game with a mode's settings (see cfg above)
+    start(c = {}) {
+      stopGame();
+      cfg = c;
+      if (c.bot) bot = c.bot;
+      timeMin = "timeMin" in c ? c.timeMin : userTime;
+      incSec = "incSec" in c ? c.incSec : userInc;
+      return startGame(null, !!c.rematch);
+    },
+    stop: stopGame,
+    // back to the normal Play Bots screens
+    reset() { stopGame(); cfg = {}; timeMin = userTime; incSec = userInc; },
+    // just show a position on the board (no game running)
+    show(fen, orientation) {
+      stopGame();
+      chess = fen ? new Chess(fen) : new Chess();
+      board.setPosition(chess);
+      board.setLastMove(null); board.setCheck(null); board.setSelection(null); board.clearMarks();
+      if (orientation) board.setOrientation(orientation);
+    },
+    // replay a finished game from the history: use ← → or click the moves
+    replay(rec, extra = {}) {
+      stopGame();
+      cfg = { record: false, noUndo: true, noResign: true, noEval: true, ...extra,
+        top: { name: rec.opponent, rating: rec.rating, avatar: rec.avatar || `<span class="you-avatar">♚&#xFE0E;</span>` } };
+      chess = new Chess(rec.fen || undefined);
+      rec.moves.forEach((m) => chess.move(m));
+      seat = you = rec.you || "w";
+      moveTags = [];
+      timeMin = 0;
+      ["#clock-bot", "#clock-you"].forEach((id) => $(id).classList.add("hidden"));
+      ["#undo-btn", "#hint-btn", "#resign-btn"].forEach((id) => $(id).classList.add("hidden"));
+      $("#bot-bubble").classList.add("hidden");
+      board.setPosition(chess);
+      const last = chess.history({ verbose: true }).pop();
+      board.setLastMove(last ? last.from : null, last ? last.to : null);
+      board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
+      board.setOrientation(seat);
+      renderPlayers(); renderMoves(); renderCaptured(); updateStatus();
+      $("#topview-btn").classList.remove("hidden");
+      showView("ingame");
+      if (chess.history().length) showPly(0);
+    },
+  };
 })();

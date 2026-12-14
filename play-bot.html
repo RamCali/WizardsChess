@@ -138,6 +138,19 @@
       </div>
     </section>
 
+    <!-- ============ Other modes (puzzles, lessons, friends...): filled in by modes.js ============ -->
+    <section id="mode" class="view setup hidden">
+      <header class="panel-head">
+        <button class="head-back" id="mode-back" title="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="head-ico" id="mode-ico"></span>
+        <span id="mode-title"></span>
+      </header>
+      <div class="setup-scroll" id="mode-body"></div>
+      <div class="setup-foot" id="mode-foot"></div>
+    </section>
+
     <!-- ============ In game ============ -->
     <section id="ingame" class="view hidden">
       <div class="player-row" id="row-bot">
@@ -150,6 +163,7 @@
         <div class="clock hidden" id="clock-bot">0:00</div>
       </div>
       <div class="bubble in-game" id="bot-bubble"></div>
+      <div class="mode-bar hidden" id="mode-bar"></div>
 
       <div class="moves" id="moves"></div>
 
@@ -175,7 +189,7 @@
       <div class="player-row you" id="row-you">
         <div class="mini-avatar you-avatar">♟&#xFE0E;</div>
         <div class="player-info">
-          <div><strong>You</strong></div>
+          <div><strong id="you-name">You</strong></div>
           <div class="captured" id="cap-you"></div>
         </div>
         <div class="status" id="you-status"></div>
@@ -233,6 +247,10 @@
   <script src="game/bot.js"></script>
   <script src="game/portraits.js"></script>
   <script src="game/sounds.js"></script>
+  <script src="game/store.js"></script>
   <script src="game/game.js"></script>
+  <script src="game/puzzles.js"></script>
+  <script src="game/lessons.js"></script>
+  <script src="game/modes.js"></script>
 </body>
 </html>

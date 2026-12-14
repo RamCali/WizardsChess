@@ -3,7 +3,7 @@
 // marimba-like notes for game start/end. No beeps.
 
 const Sounds = (() => {
-  let ctx = null, noiseBuf = null, master = null, room = null;
+  let ctx = null, noiseBuf = null, master = null, room = null, volume = null;
 
   function audio() {
     if (!ctx) {
@@ -16,7 +16,10 @@ const Sounds = (() => {
       master = ctx.createDynamicsCompressor();
       master.threshold.value = -18;
       master.ratio.value = 3;
-      master.connect(ctx.destination);
+      // Settings → Sound: overall volume (0..1)
+      volume = ctx.createGain();
+      volume.gain.value = Sounds.getVolume();
+      master.connect(volume).connect(ctx.destination);
 
       // a tiny, short "room" so clicks don't sound dry and synthetic
       room = ctx.createConvolver();
@@ -106,6 +109,8 @@ const Sounds = (() => {
   const now = () => audio().currentTime + 0.005;
 
   return {
+    getVolume() { const v = parseFloat(localStorage.getItem("wc.volume")); return isNaN(v) ? 0.8 : Math.max(0, Math.min(1, v)); },
+    setVolume(v) { localStorage.setItem("wc.volume", String(v)); if (volume) volume.gain.value = v; },
     move() { click(now()); },
     capture() {
       // sharper, slightly louder knock: piece taken off and set down

@@ -16,8 +16,10 @@
   P.enableArcane = function () {
     if (this.arcane) return;
     this.arcane = true;
-    this.arcanePieces = false;      // true = bronze vs frost-glass armies; false = the original stone statues
-    if (!this.arcanePieces) this.setPieceStyle("figures");
+    // Spellbook → Piece Skins: "statues" (default), "classic" carved pieces, or "arcane" bronze vs frost-glass
+    const skin = localStorage.getItem("wc.skin") || "statues";
+    this.arcanePieces = skin === "arcane";
+    if (!this.arcanePieces) this.setPieceStyle(skin === "classic" ? "classic" : "figures");
     else this.pieceStyle = "arcane";
     window.wcBoard = this;   // handy for poking at the board from the console
     this._fx = [];
