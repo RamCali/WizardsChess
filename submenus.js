@@ -8,6 +8,7 @@ const SUBMENUS = {
     items: [
       ["Play Online", "Match with someone at your level", "bolt"],
       ["Play Bot", "Challenge a computer opponent", "robot"],
+      ["Enchanted Chamber", "Stone pieces battle in a torch-lit 3D hall", "wand"],
       ["Play a Friend", "Invite someone you know", "users"],
     ],
   },

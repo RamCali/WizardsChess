@@ -1,5 +1,5 @@
 // Picks the bot's move off the main thread, so the board keeps animating while it thinks.
-importScripts("../vendor/chess.js", "bot.js");
+importScripts("../vendor/chess.js", "engine.js", "bot.js");
 onmessage = (e) => {
   const { id, botId, moves } = e.data;
   let result = null;
