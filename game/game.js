@@ -9,13 +9,15 @@
   let avatarN = 0; // every copy gets its own ids (hidden copies would break shared ids)
   function avatarSVG(bot) {
     const u = `${bot.id}${avatarN++}`;
+    // each bot can set its own colors; Archie's are the defaults
+    const L = Object.assign({ bg: ["#8fa3a8", "#6f8489"], hood: ["#7c6aa8", "#584a80"], hair: "#4a2e1e" }, bot.look);
     return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bg${u}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#8fa3a8"/><stop offset="1" stop-color="#6f8489"/>
+          <stop offset="0" stop-color="${L.bg[0]}"/><stop offset="1" stop-color="${L.bg[1]}"/>
         </linearGradient>
         <linearGradient id="hood${u}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#7c6aa8"/><stop offset="1" stop-color="#584a80"/>
+          <stop offset="0" stop-color="${L.hood[0]}"/><stop offset="1" stop-color="${L.hood[1]}"/>
         </linearGradient>
         <linearGradient id="skin${u}" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#f3caa6"/><stop offset=".7" stop-color="#e3b08c"/><stop offset="1" stop-color="#c8916e"/>
@@ -53,13 +55,13 @@
       </g>
 
       <!-- messy, swoopy hair -->
-      <path d="M35 43 C33 30 40 21 51 21 C61 21 67 28 65 41 C64 36 62 33 59 32 C56 34 50 34.5 45 33 C46.5 35 46.5 37 45.5 38.5 C42 36.5 40.5 35.5 39 35 C37 37 36 40 35 43 Z" fill="#4a2e1e"/>
+      <path d="M35 43 C33 30 40 21 51 21 C61 21 67 28 65 41 C64 36 62 33 59 32 C56 34 50 34.5 45 33 C46.5 35 46.5 37 45.5 38.5 C42 36.5 40.5 35.5 39 35 C37 37 36 40 35 43 Z" fill="${L.hair}"/>
       <path d="M39 27 C44 23 52 22 58 24.5 M42 31 C47 28 55 28 60 30 M50 21.5 C53 19 57 19 59.5 21" stroke="#76503a" stroke-width=".8" fill="none" opacity=".85"/>
       <path d="M57 22 C60 19.5 63.5 20.5 64.5 23 C62.5 22.5 60.5 22.8 59 24 Z" fill="#3e2618"/>
 
       <!-- relaxed brows (one a bit raised) -->
-      <path d="M40.8 43.4 C42.8 42.4 45.4 42.4 47 43.2" stroke="#4a2e1e" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M53 42.6 C55 41.6 57.4 41.8 59.2 42.8" stroke="#4a2e1e" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M40.8 43.4 C42.8 42.4 45.4 42.4 47 43.2" stroke="${L.hair}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M53 42.6 C55 41.6 57.4 41.8 59.2 42.8" stroke="${L.hair}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
       <!-- happy, relaxed eyes (soft upside-down curves) -->
       <path d="M41.6 47.4 C43 45.8 45.6 45.8 47 47.4" stroke="#2a1a14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
       <path d="M53 47.4 C54.4 45.8 57 45.8 58.4 47.4" stroke="#2a1a14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
@@ -69,6 +71,8 @@
       <!-- big easy smile -->
       <path d="M43.8 57.4 C46 61.6 54 61.6 56.4 57.2 C53 58.6 47 58.6 43.8 57.4 Z" fill="#fff" stroke="#7a3a2c" stroke-width=".9" stroke-linejoin="round"/>
       <path d="M43.4 57.2 C43 56.8 42.8 56.4 42.8 56 M56.8 57 C57.2 56.6 57.4 56.2 57.4 55.8" stroke="#7a3a2c" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      ${L.beard ? `<path d="M39 52 C39 68 45 80 50 86 C55 80 61 68 61 52 C59 60 55 63.5 50 63.5 C45 63.5 41 60 39 52 Z" fill="${L.beard}"/>
+      <path d="M45 58.5 C47 57 53 57 55 58.5 C53 59.6 47 59.6 45 58.5 Z" fill="${L.beard}" stroke="#00000022" stroke-width=".6"/>` : ""}
     </svg>`;
   }
 
@@ -117,7 +121,8 @@
     if (greeted !== bot.id) { greeted = bot.id; $("#hero-bubble").textContent = line("hello"); }
     $("#hero-name").textContent = bot.name;
     $("#hero-rating").textContent = bot.rating;
-    $("#bot-groups").innerHTML = GROUPS.map((g) => {
+    // only show ranks that have bots in them
+    $("#bot-groups").innerHTML = GROUPS.filter((g) => BOTS.some((b) => b.group === g)).map((g) => {
       const list = BOTS.filter((b) => b.group === g);
       const open = openGroups.has(g);
       const body = list.length
@@ -376,7 +381,8 @@
     const myGame = gameId;
     busy = true;
     updateStatus(true);
-    await wait(450 + Math.random() * 550); // "thinking" so it feels natural
+    // "thinking" so it feels natural; the strongest bot already takes about a second to think for real
+    await wait(bot.level >= 1900 ? 150 : 450 + Math.random() * 550);
     if (myGame !== gameId || over) return;
     const m = BotBrain.pickMove(chess, bot);
     if (myGame !== gameId || over || !m) return;
