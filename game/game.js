@@ -121,7 +121,8 @@
     if (greeted !== bot.id) { greeted = bot.id; $("#hero-bubble").textContent = line("hello"); }
     $("#hero-name").textContent = bot.name;
     $("#hero-rating").textContent = bot.rating;
-    $("#bot-groups").innerHTML = GROUPS.map((g) => {
+    // only show ranks that have bots in them
+    $("#bot-groups").innerHTML = GROUPS.filter((g) => BOTS.some((b) => b.group === g)).map((g) => {
       const list = BOTS.filter((b) => b.group === g);
       const open = openGroups.has(g);
       const body = list.length
