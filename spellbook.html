@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess — Spellbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="leaderboard.css" />
+  <link rel="stylesheet" href="spellbook.css" />
+</head>
+<body>
+  <a class="back-btn" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    Menu
+  </a>
+
+  <main class="sb">
+    <header class="lb-head">
+      <span class="lb-crest">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="m3 21 12.5-12.5 2 2L5 23z"/><path d="m17 2 .9 2.6 2.6.9-2.6.9L17 9l-.9-2.6-2.6-.9 2.6-.9zM21 9.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg>
+      </span>
+      <div>
+        <h1>Spellbook</h1>
+        <p class="lb-sub">Change how your 2D board and pieces look</p>
+      </div>
+    </header>
+
+    <div class="sb-layout">
+      <section class="preview">
+        <div id="preview-board"></div>
+        <p class="preview-cap" id="preview-cap"></p>
+      </section>
+
+      <section class="picker">
+        <nav class="tabs" role="tablist">
+          <button class="tab" data-tab="board" role="tab">Board Themes</button>
+          <button class="tab" data-tab="pieces" role="tab">Piece Skins</button>
+        </nav>
+        <div class="swatches" id="swatches"></div>
+        <p class="note"><span>✦</span> These looks are for <b>2D chess</b> (Settings → Board View). 3D looks are coming later.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="vendor/chess.js"></script>
+  <script src="game/board2d.js"></script>
+  <script src="spellbook.js"></script>
+</body>
+</html>

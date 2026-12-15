@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess — Openings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="openings.css" />
+</head>
+<body class="ob">
+  <!-- ================= Library: every lesson as a video card ================= -->
+  <div id="library" class="library">
+    <a class="back-btn" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      Menu
+    </a>
+
+    <header class="lib-head">
+      <span class="crest">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5c3-1.3 6.5-1.3 9 .8V20c-2.5-2-6-2-9-.8z"/><path d="M22 5c-3-1.3-6.5-1.3-9 .8V20c2.5-2 6-2 9-.8z"/></svg>
+      </span>
+      <div class="lib-title">
+        <h1>Openings</h1>
+        <p>Watch the masters' first moves, then make them your own</p>
+      </div>
+      <button class="practice-cta" id="cta">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h3v4H2zM19 10h3v4h-3zM5 7h3v10H5zM16 7h3v10h-3zM8 11h8v2H8z"/></svg>
+        <span><strong>Practice Openings &amp; Combinations</strong><small id="cta-stats">Play the moves yourself</small></span>
+      </button>
+    </header>
+
+    <div class="lib-bar">
+      <nav class="chips" id="chips"></nav>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Search openings" autocomplete="off" />
+      </label>
+    </div>
+
+    <section class="grid" id="grid"></section>
+    <p class="none hidden" id="none">No openings match that search.</p>
+  </div>
+
+  <!-- ================= Lesson: the board plays it out like a video ================= -->
+  <div id="lesson" class="lesson hidden">
+    <div id="stage"></div>
+
+    <button class="back-btn" id="lesson-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      All openings
+    </button>
+
+    <div class="player" id="player">
+      <div class="caption" id="caption"><span class="cap-mark">✦</span><span id="cap-text"></span></div>
+
+      <div class="endcard hidden" id="endcard">
+        <strong>Lesson complete</strong>
+        <div class="end-btns">
+          <button class="ghost-btn" id="end-replay">↺ Watch again</button>
+          <button class="gold-btn" id="end-practice">Practice this line</button>
+        </div>
+        <button class="end-next" id="end-next"></button>
+      </div>
+
+      <div class="controls">
+        <div class="scrub" id="scrub">
+          <div class="scrub-track"><div class="scrub-fill" id="scrub-fill"></div></div>
+          <div class="ticks" id="ticks"></div>
+        </div>
+        <div class="ctl-row">
+          <button class="ctl" id="c-prev" title="Previous move (←)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9 12z"/></svg></button>
+          <button class="ctl big" id="c-play" title="Play / pause (space)"></button>
+          <button class="ctl" id="c-next" title="Next move (→)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l11-7z"/></svg></button>
+          <span class="time" id="c-time">0:00 / 0:00</span>
+          <span class="spacer"></span>
+          <button class="ctl" id="c-voice" title="Narrator voice"></button>
+          <button class="ctl txt" id="c-cc" title="Captions">CC</button>
+          <button class="ctl txt" id="c-speed" title="Speed">1×</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="lpanel">
+      <nav class="mode-tabs" id="mode-tabs">
+        <button data-mode="watch">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Watch</button>
+        <button data-mode="practice">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h3v4H2zM19 10h3v4h-3zM5 7h3v10H5zM16 7h3v10h-3zM8 11h8v2H8z"/></svg>Practice</button>
+      </nav>
+      <div class="lp-scroll">
+        <div class="lp-tags" id="l-tags"></div>
+        <h2 id="l-name"></h2>
+        <p class="lp-blurb" id="l-blurb"></p>
+
+        <!-- practice: you play your side's moves -->
+        <div class="practice hidden" id="practice">
+          <div class="p-status" id="p-status"></div>
+          <div class="p-progress"><div class="p-bar"><i id="p-bar"></i></div><span id="p-count"></span></div>
+          <div class="p-actions">
+            <button class="ghost-btn" id="p-hint">💡 Hint</button>
+            <button class="ghost-btn" id="p-restart">↺ Restart</button>
+          </div>
+          <div class="lp-label">All lines <span class="p-score" id="p-score"></span></div>
+          <div class="p-list" id="p-list"></div>
+        </div>
+
+        <div class="watch-only lp-label">Moves</div>
+        <div class="moves watch-only" id="l-moves"></div>
+        <div class="lp-label watch-only">Up next</div>
+        <div class="watch-only" id="l-next"></div>
+      </div>
+      <div class="lp-foot watch-only">
+        <button class="gold-btn wide" id="l-practice">Practice this line</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="vendor/chess.js"></script>
+  <script src="game/board2d.js"></script>
+  <script src="game/sounds.js"></script>
+  <script src="game/openings-data.js"></script>
+  <script src="openings.js"></script>
+</body>
+</html>

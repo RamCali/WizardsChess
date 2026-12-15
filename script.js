@@ -1,5 +1,4 @@
-// Title screen menu. Nothing is playable yet: buttons just say "coming soon".
-// Later, swap showToast(...) for whatever screen each option should open.
+// Title screen menu. Options without a screen yet just say "coming soon".
 // The hover options for each menu item live in submenus.js.
 
 // ---------- Toast ----------
@@ -104,8 +103,22 @@ flyout.addEventListener("click", (e) => {
   // Screens that exist so far:
   if (opt.dataset.label === "Play Bot") { window.location.href = "play-bot.html"; return; }
   if (opt.dataset.label === "Enchanted Chamber") { window.location.href = "chamber.html"; return; }
+  const page = { "Opening Trainer": "openings.html?practice", "Popular Openings": "openings.html",
+    "Friends List": "friends.html", "Add Friend": "friends.html",
+    "Piece Skins": "spellbook.html?tab=pieces", "Board Themes": "spellbook.html?tab=board" }[opt.dataset.label];
+  if (page) { window.location.href = page; return; }
+  const board = { "Global": "global", "Friends": "friends", "This Week": "week" }[opt.dataset.label];
+  if (board && activeItem?.dataset.action === "Leaderboard") { window.location.href = `leaderboard.html?tab=${board}`; return; }
   if (opt.dataset.label === "Graphics") { hideFlyout(); openGraphics(); return; }
+  if (opt.dataset.label === "Board View") { hideFlyout(); openView(); return; }
   showToast(`${opt.dataset.label} — coming soon`);
+});
+
+// ---------- Menu buttons that open their own page ----------
+const PAGES = { Play: "play.html", Openings: "openings.html", Friends: "friends.html", Leaderboard: "leaderboard.html",
+  "Sign Up": "signup.html", "Log In": "login.html", Spellbook: "spellbook.html" };
+Object.entries(PAGES).forEach(([action, href]) => {
+  document.querySelector(`[data-action="${action}"]`)?.addEventListener("click", () => { window.location.href = href; });
 });
 
 // ---------- Settings → Graphics (saved, used by the 3D game) ----------
@@ -122,8 +135,23 @@ gfxDialog.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") gfxDialog.classList.add("hidden"); });
 
+// ---------- Settings → Board View: 2D or 3D chess (saved, used by the game pages) ----------
+const viewDialog = document.getElementById("view-dialog");
+function markView() {
+  const cur = localStorage.getItem("wc.view") || "3d";
+  viewDialog.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === cur));
+}
+function openView() { markView(); viewDialog.classList.remove("hidden"); }
+viewDialog.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-view]");
+  if (b) { localStorage.setItem("wc.view", b.dataset.view); markView(); return; }
+  if (e.target === viewDialog || e.target.id === "view-done") viewDialog.classList.add("hidden");
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") viewDialog.classList.add("hidden"); });
+
 // ---------- Clicks on the main menu ----------
 document.querySelectorAll("[data-action]").forEach((btn) => {
+  if (PAGES[btn.dataset.action]) return;   // these open their own page
   btn.addEventListener("click", () => {
     showToast(`${btn.dataset.action} — coming soon`);
   });

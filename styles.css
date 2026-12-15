@@ -316,3 +316,4 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; ba
   border: 1px solid #8a5a1c; box-shadow: 0 3px 0 var(--gold-dark), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .dialog-done:hover { background: linear-gradient(180deg, #fff2c8, #f0c46e 55%, #c99238); }
+

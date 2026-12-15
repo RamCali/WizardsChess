@@ -15,7 +15,8 @@
   const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
   // ---------- State ----------
-  const board = new Board3D($("#stage"));
+  // Settings → Board View picks the flat 2D board or the 3D one
+  const board = new (localStorage.getItem("wc.view") === "2d" ? Board2D : Board3D)($("#stage"));
   board.setGraphics(localStorage.getItem("wc.graphics") || "simple"); // chosen in Settings on the title screen
   board.enableArcane(); // the Slab of Whispering Obsidian: bronze vs frost-glass
   let chess = new Chess();

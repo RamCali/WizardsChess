@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess — Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="game/game.css" />
+  <link rel="stylesheet" href="play.css" />
+</head>
+<body>
+  <!-- The 3D board, set up and waiting -->
+  <div id="stage"></div>
+
+  <a class="back-btn" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    Menu
+  </a>
+
+  <aside class="panel">
+    <section class="view setup">
+      <header class="panel-head">
+        <span class="head-ico">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6" r="3.2"/><path d="M9.3 10h5.4l1.6 7.5H7.7z"/><rect x="5.5" y="18.5" width="13" height="3" rx="1"/></svg>
+        </span>
+        Play Chess
+      </header>
+
+      <div class="setup-scroll">
+        <!-- time control: one big button that opens the full list -->
+        <button class="tc-current" id="tc-current" aria-expanded="false">
+          <span class="tc-ico" id="tc-ico"></span>
+          <span id="tc-label">10 min</span>
+          <svg class="tc-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="tc-list hidden" id="tc-list"></div>
+
+        <button class="play-btn big-play" id="start-btn">Start Game</button>
+        <p class="start-note">Plays someone online at your level</p>
+
+        <div class="modes" id="modes"></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="vendor/chess.js"></script>
+  <script src="game/board3d.js"></script>
+  <script src="game/arcane.js"></script>
+  <script src="game/board2d.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>
