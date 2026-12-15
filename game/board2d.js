@@ -260,44 +260,59 @@ class Board2D {
   // ------------------------------------------------------------ looks (chosen in Spellbook → Board Themes / Piece Skins)
   // board: light square, dark square, optional texture on top
   static get THEMES() {
-    const grain = "repeating-linear-gradient(94deg, rgba(0,0,0,.06) 0 2px, transparent 2px 7px, rgba(255,255,255,.05) 7px 9px, transparent 9px 15px)";
-    const veins = "linear-gradient(135deg, transparent 40%, rgba(0,0,0,.07) 45%, transparent 52%), linear-gradient(60deg, transparent 60%, rgba(255,255,255,.12) 64%, transparent 70%)";
+    const grain = "repeating-linear-gradient(94deg, rgba(0,0,0,.07) 0 2px, transparent 2px 7px, rgba(255,255,255,.06) 7px 9px, transparent 9px 15px), linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.06))";
+    const veins = "linear-gradient(135deg, transparent 38%, rgba(0,0,0,.08) 43%, transparent 50%), linear-gradient(55deg, transparent 58%, rgba(255,255,255,.16) 63%, transparent 69%), linear-gradient(170deg, transparent 70%, rgba(0,0,0,.05) 74%, transparent 80%)";
+    const gloss = "linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.05) 45%, rgba(255,255,255,0) 60%, rgba(255,255,255,.12))";
+    const brushed = "repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 3px), linear-gradient(160deg, rgba(255,255,255,.22), rgba(0,0,0,.12))";
+    const felt = "radial-gradient(rgba(0,0,0,.10) 1px, transparent 1.5px) 0 0 / 4px 4px, radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.5px) 2px 2px / 4px 4px";
+    const speckle = "radial-gradient(rgba(0,0,0,.12) 1px, transparent 1.6px) 0 0 / 7px 7px, radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.6px) 3px 4px / 9px 9px";
+    const ice = "linear-gradient(120deg, rgba(255,255,255,.5), transparent 35%), linear-gradient(300deg, rgba(255,255,255,.25), transparent 40%), linear-gradient(60deg, transparent 55%, rgba(255,255,255,.3) 58%, transparent 62%)";
     return {
-      green:      { name: "Green",      l: "#ebecd0", d: "#779556" },
-      brown:      { name: "Brown",      l: "#f0d9b5", d: "#b58863" },
-      blue:       { name: "Blue",       l: "#dee3e6", d: "#8ca2ad" },
-      ocean:      { name: "Ocean",      l: "#d6e4ef", d: "#4f7da3" },
-      purple:     { name: "Purple",     l: "#efeaf6", d: "#8877b7" },
-      gray:       { name: "Stone",      l: "#e2e2e2", d: "#8b8b8b" },
-      ice:        { name: "Ice",        l: "#eef6fb", d: "#a9cbe0" },
-      coral:      { name: "Coral",      l: "#f6e6dc", d: "#d98b6e" },
-      sand:       { name: "Sand",       l: "#f4e8c8", d: "#c9a86a" },
-      pink:       { name: "Bubblegum",  l: "#fbe9f1", d: "#e39ab9" },
-      night:      { name: "Night",      l: "#8a93a8", d: "#3d4558" },
-      tournament: { name: "Tournament", l: "#f2f2ea", d: "#5a7d5f" },
-      walnut:     { name: "Walnut",     l: "#e2c08d", d: "#8a5a32", tex: grain },
-      maple:      { name: "Maple",      l: "#f3dfb6", d: "#c08a52", tex: grain },
-      marble:     { name: "Marble",     l: "#efeee9", d: "#9aa0a6", tex: veins },
-      obsidian:   { name: "Obsidian",   l: "#6c6f7f", d: "#25262e", tex: veins },
+      green:   { name: "Green",      l: "#ebecd0", d: "#779556" },
+      brown:   { name: "Brown",      l: "#f0d9b5", d: "#b58863" },
+      blue:    { name: "Blue",       l: "#dee3e6", d: "#8ca2ad" },
+      purple:  { name: "Purple",     l: "#efeaf6", d: "#8877b7" },
+      walnut:  { name: "Walnut",     l: "#e2c08d", d: "#8a5a32", tex: grain },
+      maple:   { name: "Maple",      l: "#f3dfb6", d: "#c08a52", tex: grain },
+      ebony:   { name: "Dark Wood",  l: "#b88a5a", d: "#4a2c18", tex: grain },
+      marble:  { name: "Marble",     l: "#efeee9", d: "#9aa0a6", tex: veins },
+      obsidian:{ name: "Obsidian",   l: "#6c6f7f", d: "#25262e", tex: veins },
+      glass:   { name: "Glass",      l: "#c9e2f0", d: "#5c8fb3", tex: gloss },
+      icy:     { name: "Icy Sea",    l: "#e4f3fb", d: "#7fb3d6", tex: ice },
+      metal:   { name: "Metal",      l: "#d3d6db", d: "#737a84", tex: brushed },
+      felt:    { name: "Tournament", l: "#f2f2ea", d: "#4f7a55", tex: felt },
+      sand:    { name: "Sandstone",  l: "#f1e2bf", d: "#c49a5e", tex: speckle },
+      stone:   { name: "Stone",      l: "#cfcfcf", d: "#7d7d7d", tex: speckle },
+      night:   { name: "Night",      l: "#8a93a8", d: "#3d4558", tex: gloss },
     };
   }
-  // pieces: fill / outline / inner lines for each side, plus optional shading
+  // Piece sets: "wizard" is drawn in code here; the rest are free sets from the lichess project,
+  // kept in img/pieces/<folder>/ (see img/pieces/CREDITS.md for each artist and license).
   static get PIECE_SETS() {
     return {
-      classic: { name: "Classic", w: ["#ffffff", "#111", "#111"], b: ["#1e1e1e", "#111", "#e8e8e8"] },
-      soft:    { name: "Soft",    w: ["#ffffff", "#2b2b2b", "#2b2b2b"], b: ["#3b3b3b", "#111", "#d6d6d6"], shade: true, width: 1.2 },
-      wood:    { name: "Wood",    w: ["#f1d7a6", "#5a3a1a", "#5a3a1a"], b: ["#6b3f1f", "#2a160a", "#e6c48f"], shade: true },
-      marble:  { name: "Marble",  w: ["#f6f3ec", "#4a4a4a", "#7a7a7a"], b: ["#3a3a44", "#121217", "#b9b9c8"], shade: true },
-      royal:   { name: "Royal",   w: ["#f6e3a1", "#6b4a12", "#6b4a12"], b: ["#8a2c2c", "#2a0c0c", "#f1cf7a"], shade: true },
-      frost:   { name: "Frost",   w: ["#f2fbff", "#3b6f8f", "#3b6f8f"], b: ["#1f3f5e", "#0a1826", "#bfe6ff"], shade: true },
-      ink:     { name: "Ink",     w: ["#ffffff", "#111", "#111"], b: ["#111111", "#111", "#ffffff"], width: 2.2 },
-      neon:    { name: "Neon",    w: ["#0e1020", "#38e8ff", "#38e8ff"], b: ["#16081c", "#ff4fd8", "#ff4fd8"], width: 1.8 },
+      staunty:  { name: "Staunty",  dir: "staunty" },
+      maestro:  { name: "Maestro",  dir: "maestro" },
+      cardinal: { name: "Cardinal", dir: "cardinal" },
+      gioco:    { name: "Gioco",    dir: "gioco" },
+      tatiana:  { name: "Tatiana",  dir: "tatiana" },
+      california: { name: "California", dir: "california" },
+      fresca:   { name: "Fresca",   dir: "fresca" },
+      cburnett: { name: "Classic",  dir: "cburnett" },
+      merida:   { name: "Merida",   dir: "merida" },
+      mpchess:  { name: "Modern",   dir: "mpchess" },
+      chessnut: { name: "Chessnut", dir: "chessnut" },
+      fantasy:  { name: "Fantasy",  dir: "fantasy" },
+      celtic:   { name: "Celtic",   dir: "celtic" },
+      rhosgfx:  { name: "Rhos",     dir: "rhosgfx" },
+      totoy:    { name: "Totoy",    dir: "totoy" },
+      papercut: { name: "Papercut", dir: "papercut" },
+      wizard:   { name: "Wizard", hidden: true, w: ["#ffffff", "#111", "#111"], b: ["#1e1e1e", "#111", "#e8e8e8"] },
     };
   }
   static get look() {
     const T = Board2D.THEMES, P = Board2D.PIECE_SETS;
     const t = localStorage.getItem("wc.board2d.theme"), p = localStorage.getItem("wc.board2d.pieces");
-    return { theme: T[t] ? t : "green", pieces: P[p] ? p : "classic" };
+    return { theme: T[t] ? t : "green", pieces: P[p] ? p : "staunty" };
   }
   applyTheme(theme = Board2D.look.theme, pieces = Board2D.look.pieces) {
     const t = Board2D.THEMES[theme];
@@ -305,12 +320,14 @@ class Board2D {
     this.el.style.setProperty("--sq-d", t.d);
     this.el.style.setProperty("--sq-tex", t.tex || "none");
     this.pieceSet = pieces;
+    // load the whole set up front so no piece pops in late
+    for (const c of "wb") for (const t of "kqrbnp") { const im = new Image(); im.src = Board2D.pieceURL(c, t, pieces); }
     Object.values(this.pieces).forEach((p) => { p.el.style.backgroundImage = `url("${Board2D.pieceURL(p.color, p.type, pieces)}")`; });
   }
 
   // ------------------------------------------------------------ piece art (drawn here, 45x45)
-  static pieceSVG(color, type, set = "classic") {
-    const P = Board2D.PIECE_SETS[set] || Board2D.PIECE_SETS.classic;
+  static pieceSVG(color, type) {
+    const P = Board2D.PIECE_SETS.wizard;
     const [base0, line, detail] = P[color];
     const width = P.width || 1.5;
     const gid = `g${color}${type}`;
@@ -349,9 +366,11 @@ class Board2D {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45">${defs}${parts[type]}</svg>`;
   }
   static pieceURL(color, type, set = Board2D.look.pieces) {
+    const S = Board2D.PIECE_SETS[set] || Board2D.PIECE_SETS.staunty;
+    if (S.dir) return `img/pieces/${S.dir}/${color}${type.toUpperCase()}.svg`;
     Board2D._urls = Board2D._urls || {};
     const k = set + color + type;
-    return Board2D._urls[k] || (Board2D._urls[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(Board2D.pieceSVG(color, type, set)));
+    return Board2D._urls[k] || (Board2D._urls[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(Board2D.pieceSVG(color, type)));
   }
 
   static injectStyle() {
@@ -375,7 +394,9 @@ class Board2D {
       .b2d-coords .rank { left: .6%; height: 12.5%; padding-top: .4%; }
       .b2d-coords .on-l { color: var(--sq-d); } .b2d-coords .on-d { color: var(--sq-l); }
       .b2d-pieces { pointer-events: none; }
-      .b2d-pc { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; background-size: 100% 100%; will-change: transform; }
+      .b2d-pc { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; background-size: 100% 100%; will-change: transform;
+        filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.28)); transition: filter .12s; }
+      .b2d-pc:hover { filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)) brightness(1.04); }
       .b2d-pc.dragging { z-index: 5; transform-origin: center; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
       .b2d-pc.fallen { rotate: 90deg; opacity: .8; }
       .b2d-marks { pointer-events: none; width: 100%; height: 100%; }

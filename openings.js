@@ -279,12 +279,12 @@
       speechSynthesis.speak(u);
     });
   }
-  // Recorded narration: audio/openings/<lesson>-<at>.mp3 (made once with a human-sounding AI voice).
+  // Recorded narration: audio/openings/<line>.m4a, made with tools/record-narration.sh.
   // If a file is missing, fall back to the computer's own voice.
   let narrationAudio = null;
   function playFile(key) {
     return new Promise((res) => {
-      const a = new Audio(`audio/openings/${key}.mp3`);
+      const a = new Audio(`audio/openings/${key}.m4a`);
       narrationAudio = a;
       a.playbackRate = speed;
       let started = false;

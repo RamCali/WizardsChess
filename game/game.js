@@ -4,6 +4,8 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let nextBotMove = null; // the bot's reply, worked out while your move animates
+  let undoTarget = null;  // during a takeback: how many moves should be left when it's done
 
   // ---------- Bot portrait (drawn in portraits.js) ----------
   const avatarSVG = (b) => Portraits.svg(b);
@@ -139,7 +141,7 @@
 
   // ---------- Game start ----------
   async function startGame(e, rematch = false) {
-    gameId++;
+    gameId++; nextBotMove = null;
     const myGame = gameId;
     $("#result").classList.add("hidden");
     chess = new Chess();
@@ -294,6 +296,8 @@
     if (!m) { busy = false; return; }
     // start rating right away so the badge is ready when the piece lands
     if (showRatings && m.color === you) m.rating = reviewMove(m, chess.history().length - 1);
+    // the bot starts thinking the moment you let go, while your piece is still sliding
+    nextBotMove = m.color === you && !chess.game_over() ? thinkMove() : null;
     updateStatus();
     if (viewPly !== null) goLive();
     await board.animateMove(m);
@@ -332,8 +336,14 @@
     const myGame = gameId;
     busy = true;
     updateStatus(true);
-    // think while a short natural pause runs
-    const [m] = await Promise.all([thinkMove(), wait(450 + Math.random() * 550)]);
+    // the move is usually ready already, but a real player takes a moment:
+    // quick when there's only one sensible reply, a little longer later in the game
+    const ready = nextBotMove || thinkMove();
+    nextBotMove = null;
+    const forced = chess.moves().length <= 2 || chess.in_check();
+    const later = Math.min(chess.history().length, 30) * 10;
+    const pause = forced ? 300 + Math.random() * 200 : 500 + later + Math.random() * 500;
+    const [m] = await Promise.all([ready, wait(pause)]);
     if (myGame !== gameId || over || !m) return;
     await playMove({ from: m.from, to: m.to, promotion: m.promotion });
   }
@@ -527,6 +537,7 @@
     board.setCheck(past.in_check() ? kingSquare(past.turn(), past) : null);
     $("#history-note").classList.remove("hidden");
     renderMoves();
+    updateButtons();
     sfx.move();
   }
   function goLive() {
@@ -538,6 +549,7 @@
     board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
     $("#history-note").classList.add("hidden");
     renderMoves();
+    updateButtons();
   }
   document.addEventListener("keydown", (e) => {
     if ($("#ingame").classList.contains("hidden") || !chess.history().length) return;
@@ -632,7 +644,7 @@
     const side = chess.turn();
     clocks[side] -= dt;
     if (side === you && !lowWarned && clocks[side] < 10000) { lowWarned = true; sfx.lowTime(); }
-    if (clocks[side] <= 0) { clocks[side] = 0; gameId++; endGame("time"); }
+    if (clocks[side] <= 0) { clocks[side] = 0; gameId++; nextBotMove = null; endGame("time"); }
     renderClocks();
   }, 100);
 
@@ -643,7 +655,8 @@
   }
 
   function updateButtons() {
-    $("#undo-btn").disabled = !canUndo();
+    const browsing = viewPly !== null && takebacks && !over && !busy;
+    $("#undo-btn").disabled = !(canUndo() || browsing || undoTarget !== null);
     $("#hint-btn").disabled = over || busy || chess.turn() !== you;
   }
 
@@ -660,30 +673,53 @@
     });
   });
 
+  // Each press takes back one more of your moves (presses during a takeback add up).
+  // Looking at an earlier move (← or clicking the list) and pressing Undo plays on from there.
+  function yourTurnAt(len) { return (len % 2 === 0) === (you === "w"); } // games start with White
+  function oneMoveBack(len) {
+    // the latest earlier point where it's your turn and you have something to take back
+    for (let n = len - 1; n >= 0; n--) if (yourTurnAt(n)) return n;
+    return null;
+  }
   $("#undo-btn").addEventListener("click", async () => {
-    if (!canUndo()) return;
+    if (!takebacks || over) return;
+    const len = chess.history().length;
+    let target;
+    if (undoTarget !== null) target = oneMoveBack(undoTarget);           // another press during a takeback
+    else if (viewPly !== null) {
+      if (busy) return;
+      target = yourTurnAt(viewPly) ? viewPly : oneMoveBack(viewPly) ?? (you === "w" ? 0 : 1);
+    }
+    else { if (!canUndo()) return; target = oneMoveBack(len); }
+    if (target === null || target >= len || (undoTarget !== null && target >= undoTarget)) return;
+    if (undoTarget !== null) { undoTarget = target; return; }             // the running takeback picks it up
+    undoTarget = target;
     const myGame = gameId;
-    busy = true;
+    busy = true; nextBotMove = null;
     deselect();
     board.clearMarks();
+    board.clearBadge();
+    const jump = viewPly !== null;
+    if (jump) { viewPly = null; $("#history-note").classList.add("hidden"); }
     updateButtons();
-    // undo the bot's reply and your move, so it's your turn again
-    let undoneMine = false;
-    while (!undoneMine || chess.turn() !== you) {
+    while (chess.history().length > undoTarget) {
       const m = chess.undo();
       if (!m) break;
-      if (m.color === you) undoneMine = true;
+      // a long way back: skip the slides and just set the board
+      if (jump || chess.history().length - undoTarget > 3) continue;
       await board.animateUndo(m);
       sfx.move();
-      if (myGame !== gameId) return;
+      if (myGame !== gameId) { undoTarget = null; return; }
     }
+    undoTarget = null;
+    board.setPosition(chess);
     moveTags.length = chess.history().length;
-    board.clearBadge();
     const last = chess.history({ verbose: true }).pop();
     board.setLastMove(last ? last.from : null, last ? last.to : null);
     board.setCheck(chess.in_check() ? kingSquare(chess.turn()) : null);
     renderMoves();
     renderCaptured();
+    requestEval();
     say(line("undo"));
     busy = false;
     updateStatus();
@@ -722,7 +758,7 @@
 
   $("#rematch-btn").addEventListener("click", (e) => startGame(e, true));
   $("#newbot-btn").addEventListener("click", () => {
-    gameId++;
+    gameId++; nextBotMove = null;
     over = true;
     $("#result").classList.add("hidden");
     $("#eval-bar").classList.add("hidden");

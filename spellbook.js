@@ -16,6 +16,16 @@
   board.toggleArrow("c4", "f7");
   board.canDrag = () => false;
 
+  // Piece Skins: a full army on a strip of board, big enough to see each piece
+  function armyCard(key, t) {
+    const sq = (i) => `background:${t.tex ? t.tex + "," : ""}${i % 2 ? t.d : t.l}`;
+    const row = (c, r) => ["k", "q", "r", "b", "n", "p"].map((p, i) =>
+      `<span style="${sq(i + r)}"><img src="${Board2D.pieceURL(c, p, key)}" alt=""></span>`).join("");
+    return `<button class="swatch army" data-key="${key}">
+      <span class="sw-army">${row("w", 0)}${row("b", 1)}</span>
+      <span class="sw-name">${Board2D.PIECE_SETS[key].name}</span>
+    </button>`;
+  }
   function swatch(key, t, p) {
     // a 4x2 corner of the board with two pieces on it
     const cells = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="background:${t.tex ? t.tex + "," : ""}${(i + (i > 3 ? 1 : 0)) % 2 ? t.d : t.l}"></i>`).join("");
@@ -33,9 +43,17 @@
     const T = Board2D.THEMES, P = Board2D.PIECE_SETS;
     $("#swatches").innerHTML = tab === "board"
       ? Object.entries(T).map(([k, t]) => swatch(k, t, pieces)).join("")
-      : Object.keys(P).map((k) => swatch(k, T[theme], k)).join("");
+      : Object.keys(P).filter((k) => !P[k].hidden || k === pieces).map((k) => armyCard(k, T[theme])).join("");
+    $("#swatches").classList.toggle("wide", tab === "pieces");
     const cur = tab === "board" ? theme : pieces;
     document.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("active", b.dataset.key === cur));
+    const nc = "sadsnake1 (CC BY-NC-SA 4.0)";
+    const art = { staunty: nc, maestro: nc, cardinal: nc, gioco: nc, tatiana: nc, fresca: nc,
+      california: "Jerry S. (CC BY-NC-SA 4.0)", cburnett: "Colin M.L. Burnett (GPLv2+)", merida: "Armando Hernandez Marroquin (GPLv2+)", mpchess: "Maxime Chupin (GPLv3+)",
+      chessnut: "Alexis Luengas (Apache 2.0)", fantasy: "Maurizio Monge (MIT)", celtic: "Maurizio Monge (MIT)", 
+      rhosgfx: "RhosGFX (CC0)", totoy: "Kosal Sen (CC BY 4.0)", papercut: "Nikolay Anzarov (CC BY 4.0)" }[pieces];
+    $("#credits").classList.toggle("hidden", !art);
+    if (art) $("#credits").innerHTML = `${P[pieces].name} pieces by ${art}, from the free lichess project. <a href="img/pieces/CREDITS.md" target="_blank">All credits</a>`;
     $("#preview-cap").innerHTML = `<b>${T[theme].name}</b> board · <b>${P[pieces].name}</b> pieces`;
   }
 

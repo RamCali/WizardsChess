@@ -37,3 +37,12 @@
   .preview { position: static; }
   #preview-board { height: 60vh; }
 }
+.credits { margin-top: 8px; font-size: 11.5px; color: #7d766c; }
+.credits a { color: var(--gold); }
+
+/* Piece Skins cards */
+.swatches.wide { grid-template-columns: repeat(2, 1fr); }
+.sw-army { display: grid; grid-template-columns: repeat(6, 1fr); border-radius: 6px; overflow: hidden; }
+.sw-army span { aspect-ratio: 1; display: grid; place-items: center; }
+.sw-army img { width: 92%; height: 92%; filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.3)); transition: transform .15s; }
+.swatch.army:hover .sw-army img { transform: translateY(-2px); }
