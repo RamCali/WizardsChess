@@ -17,8 +17,11 @@
   // ---------- State ----------
   const board = new Board3D($("#stage"));
   board.setGraphics(localStorage.getItem("wc.graphics") || "simple"); // chosen in Settings on the title screen
-  // Spellbook → Board Themes: the Slab of Whispering Obsidian (default) or the plain torch-lit board
-  if (localStorage.getItem("wc.theme") !== "chamber") board.enableArcane();
+  // The other game modes (play-bot.html?mode=...) use the Enchanted Chamber's board, pieces and
+  // animations in the Play Bots room (chamber-style.js). Play Bots itself keeps its own board:
+  // Spellbook → Board Themes picks the Slab of Whispering Obsidian (default) or the plain torch-lit board.
+  if (new URLSearchParams(location.search).has("mode") && board.enableChamberStyle) board.enableChamberStyle();
+  else if (localStorage.getItem("wc.theme") !== "chamber") board.enableArcane();
   else board.setPieceStyle(localStorage.getItem("wc.skin") === "classic" ? "classic" : "figures");
   let chess = new Chess();
   let bot = BOTS[0];

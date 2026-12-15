@@ -678,7 +678,7 @@
     for (let h = 0; h < 8; h++) {
       const t = new Date(now); t.setMinutes(0, 0, 0); t.setHours(now.getHours() + h + 1);
       events.push({ t, name: "Hourly Blitz Arena", sub: "3 min · 15 minutes long", go: () => arenaIntro("3+0", "Hourly Blitz Arena") });
-      if (h % 2 === 0) { const k = new Date(t); k.setMinutes(30); events.push({ t: k, name: "Wizard Knockout Cup", sub: "5 | 3 · 8 players", go: () => knockoutIntro("5+3") }); }
+      if (h % 2 === 0) { const k = new Date(t); k.setMinutes(30); events.push({ t: k, name: "Wizard Knockout Cup", sub: `5 | 3 · ${KO_SIZE} players`, go: () => knockoutIntro("5+3") }); }
       if (h % 3 === 1) { const b = new Date(t); b.setMinutes(15); events.push({ t: b, name: "Bullet Brawl", sub: "1 min · 10 minutes long", go: () => arenaIntro("1+0", "Bullet Brawl") }); }
     }
     events.sort((a, b) => a.t - b.t);
@@ -752,7 +752,7 @@
   function knockoutIntro(tc = "5+3") {
     page({
       title: "Knockout", icon: "sword", color: "#f2c94c",
-      body: `<p class="mode-note">Eight players, three rounds. Win and move on; lose and you're out. A drawn game is replayed with colors switched.</p>
+      body: `<p class="mode-note">${KO_SIZE} players, ${ROUND_NAMES.length} round${ROUND_NAMES.length > 1 ? "s" : ""}. Win and move on; lose and you're out. A drawn game is replayed with colors switched.</p>
         <div class="section-label">Time control</div>${segButtons("ko-tc", [["0+0", "None"], ["3+2", "3 | 2"], ["5+3", "5 | 3"], ["10+0", "10 min"]], tc)}
         <div class="stat-card"><span>Cups won</span><strong>${WCStore.get("ko.wins", 0)}</strong></div>`,
       foot: `<button class="play-btn" id="go">Enter</button>`,
@@ -760,20 +760,22 @@
     G.show();
     const tcv = segValue("ko-tc");
     on("#go", () => {
-      const field = nearest(me().rating, 7).sort(() => Math.random() - 0.5);
+      const field = nearest(me().rating, KO_SIZE - 1).sort(() => Math.random() - 0.5);
       const players = [{ name: myName(), you: true, rating: me().rating }, ...field.map((b) => ({ name: b.name, bot: b, rating: b.rating }))];
       knockout({ tc: tcv(), rounds: [players], round: 0, out: false, color: "w" });
     });
   }
-  const ROUND_NAMES = ["Quarterfinal", "Semifinal", "Final"];
+  // bracket size: the biggest of 8, 4 or 2 players that the bots can fill
+  const KO_SIZE = BOTS.length >= 7 ? 8 : BOTS.length >= 3 ? 4 : 2;
+  const ROUND_NAMES = ["Quarterfinal", "Semifinal", "Final"].slice(-Math.log2(KO_SIZE));
   function knockout(k) {
     const cur = k.rounds[k.round];
     const pairs = [];
     for (let i = 0; i < cur.length; i += 2) pairs.push([cur[i], cur[i + 1]]);
     const myPair = pairs.find((p) => p.some((x) => x && x.you));
     const champion = cur.length === 1 ? cur[0] : null;
-    const bracket = k.rounds.map((r, ri) => `<div class="section-label">${ri < 3 ? ROUND_NAMES[ri] : "Champion"}</div>
-      <div class="bracket">${ri === 3 || r.length === 1 ? `<div class="b-pair"><span class="${r[0].you ? "me" : ""}">👑 ${esc(r[0].name)}</span></div>` :
+    const bracket = k.rounds.map((r, ri) => `<div class="section-label">${ri < ROUND_NAMES.length ? ROUND_NAMES[ri] : "Champion"}</div>
+      <div class="bracket">${r.length === 1 ? `<div class="b-pair"><span class="${r[0].you ? "me" : ""}">👑 ${esc(r[0].name)}</span></div>` :
         chunk(r, 2).map(([a, b]) => {
           const nx = k.rounds[ri + 1];
           const win = (p) => nx && nx.includes(p) ? "won" : nx ? "lost" : "";
@@ -957,33 +959,42 @@
   // SPELLBOOK
   // =====================================================================
   const SPELLS = [
-    ["ember", "Ember Burst", "Sparks of dawn-fire leap from the board"],
-    ["frost", "Frost Mist", "A cold mist rolls over the squares"],
-    ["shock", "Shockwave", "A ring of power ripples across the slab"],
-    ["beam", "Arcane Beam", "A line of light flashes corner to corner"],
+    ["shatter", "Stone Shatter", "A burst of breaking stone and sparks"],
+    ["quake", "Earthquake", "The chamber shakes and stone flies"],
     ["flame", "Torchfire", "A flame bursts up from a square"],
-    ["protest", "Wardens' Protest", "The pawns turn and shake their shields at you"],
+    ["salute", "Sword Salute", "Every piece raises its weapon"],
+    ["levitate", "Levitation", "The whole army floats into the air"],
   ];
   function spells() {
-    const arcane = !!G.board.arcane;
     page({
       title: "Spells", icon: "wand", color: "#c084fc",
-      body: `<p class="mode-note">Magic the board can cast. Tap a spell to see it on the board.${arcane ? "" : " (Most spells need the Obsidian Slab board theme.)"}</p>
+      body: `<p class="mode-note">Magic the board can cast. Tap a spell to see it on the board.</p>
         <div class="mode-list">${SPELLS.map(([id, name, sub]) => row({ title: name, sub, right: `<span class="mini-btn">Cast</span>`, attr: `data-spell="${id}"` })).join("")}</div>`,
     });
     G.show();
     const b = G.board;
     const xz = (sq) => Board3D.sqToXZ(sq);
     const rnd = () => "abcdefgh"[Math.floor(Math.random() * 8)] + (3 + Math.floor(Math.random() * 4));
+    const pieces = () => Object.values(b.pieces);
     on("[data-spell]", (el) => {
       const id = el.dataset.spell;
       try {
         if (id === "flame") { const p = xz(rnd()); b.fire(p.x, 0.05, p.z, 1.4); return; }
-        if (!b.arcane) return;
-        if (id === "ember" || id === "frost") { for (let i = 0; i < 4; i++) { const p = xz(rnd()); setTimeout(() => b._burst(id === "ember" ? "w" : "b", p.x, 0.2, p.z, 30, 1.4), i * 160); } }
-        if (id === "shock") b._shockwave(0, 0, 0xb48cff, 9, 1200);
-        if (id === "beam") { b._beam("a1", "h8", 0xffa53a); setTimeout(() => b._beam("h1", "a8", 0x9fdcff), 250); }
-        if (id === "protest") b._wardensProtest(Math.random() < 0.5 ? "w" : "b");
+        if (!b.chamberStyle) return;
+        if (id === "shatter") { const p = xz(rnd()); b._chamberShatter(p.x, p.z, Math.random() < 0.5 ? "w" : "b"); b._chamberShake(0.28); }
+        if (id === "quake") {
+          b._chamberShake(0.6);
+          for (let i = 0; i < 5; i++) setTimeout(() => { const p = xz(rnd()); b._chamberShatter(p.x, p.z, i % 2 ? "w" : "b"); }, i * 120);
+        }
+        if (id === "salute") pieces().forEach((pc, i) => {
+          const pivot = pc.userData.weaponPivot;
+          if (!pivot) return;
+          const rest = pivot.rotation.x;
+          setTimeout(() => b._tween(900, (t) => { pivot.rotation.x = rest - 1.2 * Math.sin(Math.PI * t); }).then(() => { pivot.rotation.x = rest; }), i * 25);
+        });
+        if (id === "levitate") pieces().forEach((pc, i) => {
+          b._tween(1800, (t) => { pc.position.y = Math.sin(Math.PI * t) * 0.9 * (0.8 + 0.2 * Math.sin(i)); }).then(() => { pc.position.y = 0; });
+        });
       } catch (err) { console.warn(err); }
     });
   }
@@ -992,14 +1003,17 @@
     const SK = [["statues", "Stone Statues", "Carved soldiers, riders and robed wizards"], ["classic", "Carved Classic", "Traditional chess pieces in stone"], ["arcane", "Bronze & Frost", "Warm bronze against frost-glass armies (Obsidian Slab only)"]];
     page({
       title: "Piece Skins", icon: "wand", color: "#c084fc",
-      body: `<p class="mode-note">Choose how your army looks. The board reloads with your pick.</p>
+      body: `<p class="mode-note">Choose how your army looks in Play Bots. (The other modes use the Enchanted Chamber's stone wizards.)</p>
+        ${row({ title: "Open Play Bots", sub: "See your pick on the board", attr: `id="open-pb"` })}
+        <div class="section-label">Skins</div>
         <div class="mode-list">${SK.map(([id, n, s]) => row({ title: n, sub: s, cls: id === cur ? "active" : "", right: id === cur ? "✓" : "", attr: `data-skin="${id}"` })).join("")}</div>`,
     });
     G.show();
+    on("#open-pb", () => (location.href = "play-bot.html"));
     on("[data-skin]", (el) => {
       localStorage.setItem("wc.skin", el.dataset.skin);
       if (el.dataset.skin === "arcane") localStorage.removeItem("wc.theme");
-      location.reload();
+      skins();
     });
   }
   function themes() {
@@ -1007,16 +1021,19 @@
     const TH = [["obsidian", "Obsidian Slab", "Star-flecked obsidian with moonstone squares, a quicksilver channel and magic effects"], ["chamber", "Torch-lit Chamber", "The classic stone board in a torch-lit hall"]];
     page({
       title: "Board Themes", icon: "wand", color: "#c084fc",
-      body: `<p class="mode-note">Pick your battlefield. The board reloads with your pick.</p>
+      body: `<p class="mode-note">Pick your battlefield for Play Bots. (The other modes use the Enchanted Chamber's board.)</p>
+        ${row({ title: "Open Play Bots", sub: "See your pick on the board", attr: `id="open-pb"` })}
+        <div class="section-label">Themes</div>
         <div class="mode-list">${TH.map(([id, n, s]) => row({ title: n, sub: s, cls: id === cur ? "active" : "", right: id === cur ? "✓" : "", attr: `data-theme="${id}"` })).join("")}</div>`,
     });
     G.show();
+    on("#open-pb", () => (location.href = "play-bot.html"));
     on("[data-theme]", (el) => {
       if (el.dataset.theme === "chamber") {
         localStorage.setItem("wc.theme", "chamber");
         if (localStorage.getItem("wc.skin") === "arcane") localStorage.setItem("wc.skin", "statues");
       } else localStorage.removeItem("wc.theme");
-      location.reload();
+      themes();
     });
   }
 
