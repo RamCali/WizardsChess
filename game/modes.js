@@ -770,7 +770,7 @@
     const cur = k.rounds[k.round];
     const pairs = [];
     for (let i = 0; i < cur.length; i += 2) pairs.push([cur[i], cur[i + 1]]);
-    const myPair = pairs.find((p) => p.some((x) => x.you));
+    const myPair = pairs.find((p) => p.some((x) => x && x.you));
     const champion = cur.length === 1 ? cur[0] : null;
     const bracket = k.rounds.map((r, ri) => `<div class="section-label">${ri < 3 ? ROUND_NAMES[ri] : "Champion"}</div>
       <div class="bracket">${ri === 3 || r.length === 1 ? `<div class="b-pair"><span class="${r[0].you ? "me" : ""}">👑 ${esc(r[0].name)}</span></div>` :

@@ -220,6 +220,7 @@
     $("#bot-avatar").innerHTML = top.avatar || avatarSVG(bot);
     $("#bot-name").textContent = top.name;
     $("#bot-rating").textContent = top.rating ? `(${top.rating})` : "";
+    $("#bot-rating").classList.toggle("hidden", !top.rating);
     $("#you-name").textContent = (cfg.bottom && cfg.bottom.name) || "You";
   }
 
