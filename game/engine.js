@@ -754,7 +754,7 @@ const WizardEngine = (() => {
     600: { maxDepth: 2, quiesce: false, noise: 150, randomMove: 0.08 },
     800: { maxDepth: 2, quiesce: true, noise: 100, randomMove: 0.04 },
     1000: { maxDepth: 3, quiesce: true, noise: 70, randomMove: 0.02 },
-    1900: { maxDepth: 40, timeMs: 1200 },
+    1900: { maxDepth: 40, timeMs: 700 },
   };
 
   return { think, perft, info: () => lastInfo, LEVELS };

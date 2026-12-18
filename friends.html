@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess — Friends</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="leaderboard.css" />
+  <link rel="stylesheet" href="friends.css" />
+</head>
+<body>
+  <a class="back-btn" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    Menu
+  </a>
+
+  <main class="lb">
+    <header class="lb-head">
+      <span class="lb-crest">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="7.5" r="3.6"/><path d="M1.5 20c0-4 3.1-7 7-7s7 3 7 7z"/><circle cx="16.8" cy="8.5" r="3" opacity=".7"/><path d="M16.5 13.2c3.5 0 6 2.6 6 6h-5.3c0-2.4-.4-4.3-2.2-5.7.5-.2 1-.3 1.5-.3z" opacity=".7"/></svg>
+      </span>
+      <div>
+        <h1>Friends</h1>
+        <p class="lb-sub" id="count-sub">Your fellow wizards</p>
+      </div>
+    </header>
+
+    <form class="add-friend" id="add-form" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M1.5 21c0-4.4 3.4-7.5 7.5-7.5s7.5 3.1 7.5 7.5z"/><path d="M18 7v8M14 11h8" stroke="currentColor" stroke-width="2.4"/></svg>
+      <input id="add-name" placeholder="Add a friend by username" maxlength="24" />
+      <button class="add-btn" type="submit">Send request</button>
+    </form>
+
+    <div class="lb-bar">
+      <nav class="tabs" role="tablist">
+        <button class="tab" data-tab="all" role="tab">All <span class="n" id="n-all"></span></button>
+        <button class="tab" data-tab="online" role="tab">Online <span class="n" id="n-online"></span></button>
+        <button class="tab" data-tab="requests" role="tab">Requests <span class="n req" id="n-req"></span></button>
+      </nav>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Search friends" autocomplete="off" />
+      </label>
+    </div>
+
+    <p id="preview-note" class="preview-note hidden">
+      <span>✦</span> Sample friends for now. Your real friends appear here once accounts and online play are live.
+    </p>
+
+    <section class="table friends" aria-label="Friends">
+      <div id="rows"></div>
+      <div id="empty" class="empty hidden"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="friends.js"></script>
+</body>
+</html>

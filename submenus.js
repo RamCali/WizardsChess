@@ -66,6 +66,18 @@ const SUBMENUS = {
       ["Challenges", "Games waiting for you", "swords"],
     ],
   },
+  "Community": {
+    tagline: "Watch, read and meet other wizards",
+    items: [
+      ["Watch", "Live games and replays", "monitor"],
+      ["Articles", "Guides and stories about chess", "scroll"],
+      ["News", "What's happening in the chess world", "globe"],
+      ["Clubs", "Join a guild of players", "shield"],
+      ["Forums", "Ask questions and talk chess", "chat"],
+      ["Streamers", "Players streaming right now", "speaker"],
+      ["Members", "Find any player", "search"],
+    ],
+  },
   "Spellbook": {
     tagline: "Magic for your army",
     items: [
@@ -85,6 +97,7 @@ const SUBMENUS = {
   "Settings": {
     tagline: "Make it yours",
     items: [
+      ["Board View", "2D or 3D chess", "board"],
       ["Gameplay", "Move confirmation, timers", "sliders"],
       ["Graphics", "Quality and resolution", "monitor"],
       ["Sound", "Music and effects volume", "speaker"],

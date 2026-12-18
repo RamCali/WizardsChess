@@ -108,7 +108,14 @@
   // PLAY ONLINE: quick match against the wizard closest to your rating
   // =====================================================================
   const TIME_CONTROLS = [["1+0", "1 min"], ["3+0", "3 min"], ["3+2", "3 | 2"], ["5+0", "5 min"], ["10+0", "10 min"], ["15+10", "15 | 10"]];
+  const TC_EXTRA = [["1+1", "1 | 1"], ["2+1", "2 | 1"], ["30+0", "30 min"]];  // the Play page's other choices
+  let startFromPlay = new URLSearchParams(location.search).get("tc");   // Play page → Start Game
   function online() {
+    if (startFromPlay) {
+      const tc = [...TIME_CONTROLS, ...TC_EXTRA].find(([v, label]) => label === startFromPlay);
+      startFromPlay = null;
+      if (tc) { WCStore.set("online.tc", tc[0]); return findMatch(tc[0]); }
+    }
     const last = WCStore.get("online.tc", "10+0");
     page({
       title: "Play Online", icon: "bolt", color: "#81b64c",
@@ -998,45 +1005,6 @@
       } catch (err) { console.warn(err); }
     });
   }
-  function skins() {
-    const cur = localStorage.getItem("wc.skin") || "statues";
-    const SK = [["statues", "Stone Statues", "Carved soldiers, riders and robed wizards"], ["classic", "Carved Classic", "Traditional chess pieces in stone"], ["arcane", "Bronze & Frost", "Warm bronze against frost-glass armies (Obsidian Slab only)"]];
-    page({
-      title: "Piece Skins", icon: "wand", color: "#c084fc",
-      body: `<p class="mode-note">Choose how your army looks in Play Bots. (The other modes use the Enchanted Chamber's stone wizards.)</p>
-        ${row({ title: "Open Play Bots", sub: "See your pick on the board", attr: `id="open-pb"` })}
-        <div class="section-label">Skins</div>
-        <div class="mode-list">${SK.map(([id, n, s]) => row({ title: n, sub: s, cls: id === cur ? "active" : "", right: id === cur ? "✓" : "", attr: `data-skin="${id}"` })).join("")}</div>`,
-    });
-    G.show();
-    on("#open-pb", () => (location.href = "play-bot.html"));
-    on("[data-skin]", (el) => {
-      localStorage.setItem("wc.skin", el.dataset.skin);
-      if (el.dataset.skin === "arcane") localStorage.removeItem("wc.theme");
-      skins();
-    });
-  }
-  function themes() {
-    const cur = localStorage.getItem("wc.theme") || "obsidian";
-    const TH = [["obsidian", "Obsidian Slab", "Star-flecked obsidian with moonstone squares, a quicksilver channel and magic effects"], ["chamber", "Torch-lit Chamber", "The classic stone board in a torch-lit hall"]];
-    page({
-      title: "Board Themes", icon: "wand", color: "#c084fc",
-      body: `<p class="mode-note">Pick your battlefield for Play Bots. (The other modes use the Enchanted Chamber's board.)</p>
-        ${row({ title: "Open Play Bots", sub: "See your pick on the board", attr: `id="open-pb"` })}
-        <div class="section-label">Themes</div>
-        <div class="mode-list">${TH.map(([id, n, s]) => row({ title: n, sub: s, cls: id === cur ? "active" : "", right: id === cur ? "✓" : "", attr: `data-theme="${id}"` })).join("")}</div>`,
-    });
-    G.show();
-    on("#open-pb", () => (location.href = "play-bot.html"));
-    on("[data-theme]", (el) => {
-      if (el.dataset.theme === "chamber") {
-        localStorage.setItem("wc.theme", "chamber");
-        if (localStorage.getItem("wc.skin") === "arcane") localStorage.setItem("wc.skin", "statues");
-      } else localStorage.removeItem("wc.theme");
-      themes();
-    });
-  }
-
   // =====================================================================
   // PROFILE
   // =====================================================================
@@ -1184,7 +1152,10 @@
     upcoming, arena: () => arenaIntro(), knockout: () => knockoutIntro(),
     global: () => leaderboard("global"), "friends-board": () => leaderboard("friends"), week: () => leaderboard("week"),
     friends: friendsList, "add-friend": () => addFriend(friendsList), challenges,
-    spells, skins, themes,
+    spells,
+    // the Spellbook page picks the 2D board's look; the 3D board is always the Enchanted Chamber's
+    skins: () => location.replace("spellbook.html?tab=pieces"),
+    themes: () => location.replace("spellbook.html?tab=board"),
     profile, stats, history,
     gameplay, sound,
     faq, bug: reportBug,

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizards Chess — Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body data-page="signup">
+  <a class="back-btn" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    Menu
+  </a>
+
+  <main class="auth">
+    <a class="logo" href="index.html"><span>♞&#xFE0E;</span>Wizards <b>Chess</b></a>
+
+    <div class="steps" id="steps"><i class="on"></i><i></i><i></i></div>
+
+    <!-- step 1: skill level -->
+    <section class="box step" data-step="1">
+      <h1>What is your chess skill level?</h1>
+      <div class="levels" id="levels">
+        <button data-level="new"><span class="lv-ico">♟&#xFE0E;</span><span><strong>New to Chess</strong><small>I'm just learning the rules</small></span></button>
+        <button data-level="beginner"><span class="lv-ico">♞&#xFE0E;</span><span><strong>Beginner</strong><small>I can play a full game</small></span></button>
+        <button data-level="intermediate"><span class="lv-ico">♜&#xFE0E;</span><span><strong>Intermediate</strong><small>I know some tactics and openings</small></span></button>
+        <button data-level="advanced"><span class="lv-ico">♛&#xFE0E;</span><span><strong>Advanced</strong><small>I play in clubs or tournaments</small></span></button>
+      </div>
+      <button class="big-btn" id="to-2" disabled>Continue</button>
+      <div class="box-foot">Already have an account? <a href="login.html" class="link">Log In</a></div>
+    </section>
+
+    <!-- step 2: email and password, or a social account -->
+    <section class="box step hidden" data-step="2">
+      <h1>Enter your email and a password</h1>
+      <p class="sub">This lets you log in on any computer.</p>
+      <form id="s2-form" novalidate>
+        <label class="field">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7" fill="none" stroke="#1b1820" stroke-width="2"/></svg>
+          <input id="s-email" type="email" placeholder="Email" autocomplete="email" />
+        </label>
+        <label class="field">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="10" width="16" height="12" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+          <input id="s-pass" type="password" placeholder="Password" autocomplete="new-password" />
+          <button type="button" class="peek" data-peek="s-pass" title="Show password"></button>
+        </label>
+        <div class="strength" id="strength"><i></i><i></i><i></i><i></i><span></span></div>
+        <p class="err hidden" id="s2-err"></p>
+        <button class="big-btn" type="submit">Continue</button>
+      </form>
+      <div class="or"><span>OR</span></div>
+      <div class="socials">
+        <button class="social" data-provider="google"><span class="s-ico google"></span>Continue with Google</button>
+        <button class="social" data-provider="apple"><span class="s-ico apple"></span>Continue with Apple</button>
+        <button class="social" data-provider="facebook"><span class="s-ico facebook"></span>Continue with Facebook</button>
+      </div>
+      <button class="back-step" data-back="1">‹ Back</button>
+    </section>
+
+    <!-- step 3: username -->
+    <section class="box step hidden" data-step="3">
+      <h1>Choose a username</h1>
+      <p class="sub">This is what your opponents and friends will see.</p>
+      <form id="s3-form" novalidate>
+        <label class="field">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21.5c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z"/></svg>
+          <input id="s-user" placeholder="Username" maxlength="20" autocomplete="username" />
+        </label>
+        <div class="suggest" id="suggest"></div>
+        <p class="hint">3–20 letters, numbers, _ or -</p>
+        <p class="err hidden" id="s3-err"></p>
+        <button class="big-btn" type="submit">Create Account</button>
+      </form>
+      <p class="terms">By signing up you agree to the Terms of Service and Privacy Policy.</p>
+      <button class="back-step" data-back="2">‹ Back</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="auth.js"></script>
+</body>
+</html>
