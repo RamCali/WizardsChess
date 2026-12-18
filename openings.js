@@ -571,7 +571,9 @@
     const token = pToken;
     const want = expected();
     const test = new Chess(game.fen());
-    const m = test.move({ from, to, promotion: "q" });
+    // promote to whatever the line teaches (the Lasker Trap needs a knight), otherwise a queen
+    const promo = want && want.from === from && want.to === to && want.promotion;
+    const m = test.move({ from, to, promotion: promo || "q" });
     if (!m) { Sounds.illegal(); board.snapBack(from); deselect(); return; }
     if (m.san !== want.san) {
       Sounds.illegal();
