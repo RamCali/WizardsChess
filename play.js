@@ -1,5 +1,5 @@
 // Wizards Chess — the Play page (like chess.com's): pick a time control and start,
-// or choose another way to play. Online play isn't built yet, so Start Game says "coming soon".
+// or choose another way to play. Start Game opens an online-style match (play-bot.html?mode=online).
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -7,7 +7,7 @@
   // ---------- the board in the background, set up and waiting ----------
   const board = new (localStorage.getItem("wc.view") === "2d" ? Board2D : Board3D)($("#stage"));
   board.setGraphics(localStorage.getItem("wc.graphics") || "simple");
-  board.enableArcane();
+  if (board.enableChamberStyle) board.enableChamberStyle(); else board.enableArcane();
   board.setPosition(new Chess());
   board.setOrientation("w", true);
   board.canDrag = () => false;   // just for looking at
@@ -69,17 +69,17 @@
   });
   showTc();
 
-  $("#start-btn").addEventListener("click", () => toast(`Online play (${tc}) — coming soon`));
+  $("#start-btn").addEventListener("click", () => { location.href = `play-bot.html?mode=online&tc=${encodeURIComponent(tc)}`; });
 
   // ---------- other ways to play ----------
   const MODES = [
     { name: "Play Bots", desc: "Challenge a computer opponent", href: "play-bot.html",
       icon: '<rect x="11" y="1.5" width="2" height="3.5"/><rect x="4" y="5.5" width="16" height="12" rx="3"/><rect x="7" y="18.5" width="10" height="3.5" rx="1"/><circle cx="9" cy="11" r="1.8" fill="#2a1c08"/><circle cx="15" cy="11" r="1.8" fill="#2a1c08"/>' },
-    { name: "Play a Friend", desc: "Invite someone you know",
+    { name: "Play a Friend", desc: "Invite someone you know", href: "play-bot.html?mode=friend",
       icon: '<circle cx="8.5" cy="7.5" r="3.6"/><path d="M1.5 20c0-4 3.1-7 7-7s7 3 7 7z"/><circle cx="16.8" cy="8.5" r="3" opacity=".7"/><path d="M16.5 13.2c3.5 0 6 2.6 6 6h-5.3c0-2.4-.4-4.3-2.2-5.7.5-.2 1-.3 1.5-.3z" opacity=".7"/>' },
     { name: "Enchanted Chamber", desc: "Stone pieces battle in a torch-lit 3D hall", href: "chamber.html",
       icon: '<path d="m3 21 12.5-12.5 2 2L5 23z"/><path d="m17 2 .9 2.6 2.6.9-2.6.9L17 9l-.9-2.6-2.6-.9 2.6-.9zM21 9.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/>' },
-    { name: "Tournaments", desc: "Compete for glory",
+    { name: "Tournaments", desc: "Compete for glory", href: "play-bot.html?mode=upcoming",
       icon: '<path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 4.5H3.5a3.5 3.5 0 0 0 3.8 5M17 4.5h3.5a3.5 3.5 0 0 1-3.8 5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10.8" y="12.5" width="2.4" height="4.5"/><rect x="7" y="17" width="10" height="4" rx="1"/>' },
   ];
   $("#modes").innerHTML = MODES.map((m, i) => `

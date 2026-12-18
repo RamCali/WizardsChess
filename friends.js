@@ -166,6 +166,7 @@ const FriendsData = (() => {
       toast(`Removed ${p.name}`);
       return refresh();
     }
+    if (act === "challenge") { location.href = "play-bot.html?mode=friend"; return; }
     const what = { challenge: "Challenges", message: "Messages", watch: "Watching games" }[act];
     toast(`${what} — coming soon with online play`);
   });

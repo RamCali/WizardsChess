@@ -317,3 +317,21 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; ba
 }
 .dialog-done:hover { background: linear-gradient(180deg, #fff2c8, #f0c46e 55%, #c99238); }
 
+/* ---------- Sign Up / Log In ---------- */
+.acc-input {
+  width: 100%; margin-bottom: 10px; padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 14px; color: #fff;
+  background: rgba(10, 8, 14, 0.6); border: 1px solid rgba(227, 180, 94, 0.35); outline: none; box-sizing: border-box;
+}
+.acc-input:focus { border-color: var(--gold); }
+.acc-msg { color: var(--muted); font-size: 12px; margin: 8px 0 0; min-height: 14px; }
+.acc-cancel { width: 100%; margin-top: 8px; padding: 6px; border: none; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.acc-cancel:hover { color: #fff; }
+.acc-card {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left; cursor: pointer;
+  background: rgba(10, 8, 14, 0.5); border: 1px solid rgba(227, 180, 94, 0.3); color: #fff; font: inherit;
+}
+.acc-card:hover { background: rgba(227, 180, 94, 0.08); }
+.acc-ico { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; font-size: 22px; background: #d9d4c7; color: #f6f3ee; text-shadow: 0 0 1px #000, 0 0 1px #000; flex-shrink: 0; }
+.acc-text { display: flex; flex-direction: column; min-width: 0; }
+.acc-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-text small { font-size: 11px; color: var(--muted); }

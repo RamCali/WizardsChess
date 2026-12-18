@@ -284,6 +284,7 @@ const BotBrain = (() => {
   // Opening book: if the game so far matches one of the bot's lines, play its next move.
   function bookMove(chess, bot) {
     const hist = chess.history();
+    if (chess.header().FEN) return null; // a game from a set-up position (puzzles, endgames): no book
     if (!bot.book || hist.length >= bot.bookMoves * 2) return null;
     const options = bot.book
       .map((line) => line.split(" "))
@@ -313,7 +314,7 @@ const BotBrain = (() => {
     if (book) return book;
     if (bot.level && typeof WizardEngine !== "undefined") {
       // earlier positions of this game, so the engine can see repetitions
-      const replay = new Chess();
+      const replay = new Chess(chess.header().FEN || undefined);
       const history = [];
       for (const san of chess.history()) { history.push(replay.fen()); replay.move(san); }
       const m = WizardEngine.think(chess.fen(), { ...WizardEngine.LEVELS[bot.level], history });
